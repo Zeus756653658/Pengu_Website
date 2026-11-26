@@ -1,0 +1,11 @@
+# Ignore local skill reference clone and raw source screenshots
+GHITHUB REPO/
+SS/
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+.vscode/

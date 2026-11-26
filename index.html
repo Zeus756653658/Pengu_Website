@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- Primary Meta Tags (Governed by fixing-metadata skill) -->
+  <title>Pengu — Download Anything, Anytime | Free &amp; Open-Source Media Downloader for Android</title>
+  <meta name="title" content="Pengu — Download Anything, Anytime | Free &amp; Open-Source Media Downloader for Android">
+  <meta name="description"
+    content="Pengu is a privacy-first, high-performance media downloader and audio trimmer for Android. Grab up to 4K 60fps video and 320 kbps MP3s from YouTube, Instagram, TikTok, and 100+ platforms with zero ads.">
+  <meta name="keywords"
+    content="Pengu, Android video downloader, yt-dlp Android, 4k video downloader, MP3 audio extractor, FFmpeg trimmer, open source android app, Seal alternative, Dev Rayan">
+  <meta name="author" content="Dev Rayan">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#08090D">
+  <link rel="canonical" href="https://pengu.dev/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pengu.dev/">
+  <meta property="og:title" content="Pengu — Download Anything, Anytime">
+  <meta property="og:description"
+    content="Ultra-fast, ad-free media downloader and audio trimmer for Android. Powered by yt-dlp and FFmpeg.">
+  <meta property="og:image" content="assets/screenshots/home.jpg">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://pengu.dev/">
+  <meta name="twitter:title" content="Pengu — Download Anything, Anytime">
+  <meta name="twitter:description"
+    content="Fast, privacy-focused media downloader and FFmpeg trimmer for Android. 4K AV01 & 320kbps MP3.">
+  <meta name="twitter:image" content="assets/screenshots/home.jpg">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/pengu-logo.svg">
+
+  <!-- Fonts & Stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Structured Data JSON-LD (fixing-metadata skill) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Pengu",
+    "operatingSystem": "Android 8.0+",
+    "applicationCategory": "MultimediaApplication",
+    "softwareVersion": "1.1.1",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Dev Rayan"
+    },
+    "description": "Privacy-first, open-source media downloader and FFmpeg trimmer for Android. Supports 4K 60fps video, 320 kbps MP3 extraction, and in-app browser detection.",
+    "screenshot": "assets/screenshots/home.jpg"
+  }
+  </script>
+</head>
+
+<body>
+
+  <!-- Skip Link for Accessibility (fixing-accessibility skill) -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- =========================================================================
+       1. Site Header & Navigation
+       ========================================================================= -->
+  <header class="site-header" role="banner">
+    <div class="container-7xl header-container">
+      <a href="#" class="brand-link" aria-label="Pengu Homepage">
+        <img src="assets/icons/pengu-logo.svg" alt="Pengu mascot logo" class="brand-logo-img" width="36" height="36">
+        <span>Pengu</span>
+        <span class="version-pill tabular-nums">v1.1.0</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#device-showcase" class="nav-link">App Preview</a></li>
+          <li><a href="#playground" class="nav-link">Live Simulator</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="#specs" class="nav-link">Tech Specs</a></li>
+          <li><a href="#comparison" class="nav-link">Comparison</a></li>
+          <li><a href="#faq" class="nav-link">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <!-- Theme Toggle Button (Always visible) -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark/light theme" type="button">
+          <!-- Moon Icon (shown in dark theme) -->
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" style="display: none;" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- GitHub Repo Link (Desktop Only) -->
+        <a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-md desktop-only-btn" aria-label="GitHub Repository">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <!-- Main Universal Download CTA (Desktop Only) -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+           class="btn btn-primary btn-md desktop-only-btn"
+           download="Pengu-1.1.0-generic-universal.apk">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download APK</span>
+        </a>
+
+        <!-- More Downloads Button (Desktop Only) -->
+        <button class="btn btn-secondary btn-md download-modal-trigger desktop-only-btn" type="button" aria-label="More download options">
+          <span>More ▾</span>
+        </button>
+
+        <!-- Mobile Menu Hamburger (Mobile Only) -->
+        <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false"
+          type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav-drawer" class="mobile-nav-drawer" role="region" aria-label="Mobile Navigation">
+      <a href="#device-showcase" class="nav-link">App Preview</a>
+      <a href="#playground" class="nav-link">Live Simulator</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#specs" class="nav-link">Tech Specs</a>
+      <a href="#comparison" class="nav-link">Comparison</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+           class="btn btn-accent btn-md" download="Pengu-1.1.0-generic-universal.apk" style="width: 100%; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download APK (Universal)</span>
+        </a>
+        <button class="btn btn-secondary btn-md download-modal-trigger" type="button" style="width: 100%; justify-content: center;">
+          <span>More Downloads (4 Builds) ▾</span>
+        </button>
+        <a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-md" style="width: 100%; justify-content: center;">
+          <span>View on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- =========================================================================
+         2. Hero Section
+         ========================================================================= -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="hero-glow-bg" aria-hidden="true"></div>
+
+      <div class="container-7xl hero-grid">
+        <!-- Hero Left Column: Editorial & Value Proposition -->
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>v1.1.0 Released • 100% Free &amp; Libre Software</span>
+          </div>
+
+          <h1 id="hero-heading" class="hero-title">
+            Download anything, anytime. <span class="gradient-text">In up to 4K 60fps.</span>
+          </h1>
+
+          <p class="hero-description">
+            Pengu is a privacy-first, lightning-fast media downloader and audio trimmer for Android. Built with native
+            performance, granular stream control, in-app browser media detection, and zero ads.
+          </p>
+
+          <div class="hero-cta-container">
+            <!-- Side-by-side Button Pair (Universal Download + More Downloads Modal) -->
+            <div class="hero-cta-pair">
+              <!-- 1. Main Direct Universal Download Button -->
+              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+                 class="btn btn-accent btn-lg btn-universal-download"
+                 download="Pengu-1.1.0-generic-universal.apk"
+                 aria-label="Direct Download Pengu Universal APK">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span class="btn-text-full">Download APK (Universal)</span>
+                <span class="btn-text-mobile">Universal APK</span>
+              </a>
+
+              <!-- 2. More Downloads Button (Right beside it, triggers modal with 4 builds) -->
+              <button class="btn btn-secondary btn-lg download-modal-trigger btn-more-downloads"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label="View 4 architecture builds in popup">
+                <svg class="btn-icon-desktop" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>More Downloads ▾</span>
+              </button>
+            </div>
+
+            <!-- 3. GitHub Link -->
+            <a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg btn-github-sub" aria-label="GitHub Repository">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>GitHub (v1.1.0)</span>
+            </a>
+          </div>
+
+          <!-- Trust & Capabilities Bar -->
+          <div class="hero-trust-row">
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>4K 2160p &amp; AV01</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span class="trust-label-full">320 kbps MP3 Extraction</span>
+              <span class="trust-label-short">320 kbps MP3</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span class="trust-label-full">In-App FFmpeg Trimmer</span>
+              <span class="trust-label-short">FFmpeg Trimmer</span>
+            </div>
+            <div class="trust-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>No Ads or Trackers</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right Column: Authentic Vector Device Frame (Governed by device-frames skill) -->
+        <div class="device-showcase-container" id="device-showcase">
+          <!-- The Physical Vector Frame -->
+          <div class="device-frame" role="region" aria-label="Interactive Pengu Mobile Device Preview">
+            <!-- Hardware Buttons -->
+            <div class="device-button-volume-up" aria-hidden="true"></div>
+            <div class="device-button-volume-down" aria-hidden="true"></div>
+            <div class="device-button-power" aria-hidden="true"></div>
+
+            <!-- Screen Area -->
+            <div class="device-screen zoom-trigger" title="Click to view full-resolution screenshot">
+              <!-- Punch Hole / Dynamic Island -->
+              <div class="device-island" aria-hidden="true">
+                <div class="island-camera"></div>
+                <div class="island-sensor"></div>
+              </div>
+
+              <!-- High-Fidelity App Screenshot -->
+              <img id="device-screen-img" src="assets/screenshots/home.jpg"
+                alt="Pengu App Home Screen — Fast Paste and Downloader Cards" class="device-screen-img" width="310"
+                height="660">
+
+              <!-- Glass Studio Reflection (photographing-software skill) -->
+              <div class="device-reflection" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Screen Switcher Tabs -->
+          <div class="device-tabs-nav" role="tablist" aria-label="App Screen Views">
+            <button class="device-tab-btn active" data-screen="home" role="tab" aria-selected="true" type="button">🏠
+              Home</button>
+            <button class="device-tab-btn" data-screen="format" role="tab" aria-selected="false" type="button">🎛️ 4K
+              Formats</button>
+            <button class="device-tab-btn" data-screen="downloading" role="tab" aria-selected="false" type="button">⚡
+              Active Ring</button>
+            <button class="device-tab-btn" data-screen="downloads" role="tab" aria-selected="false" type="button">📁
+              Storage &amp; Lib</button>
+            <button class="device-tab-btn" data-screen="menu" role="tab" aria-selected="false" type="button">🛠️ Drawer
+              Tools</button>
+            <button class="device-tab-btn" data-screen="about" role="tab" aria-selected="false" type="button">ℹ️ About
+              Dev</button>
+          </div>
+
+          <!-- Dynamic Caption -->
+          <div style="text-align: center; margin-top: 14px;">
+            <div id="device-caption-title" style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Home
+              Screen — Fast Paste &amp; Format Cards</div>
+            <div id="device-caption-desc"
+              style="font-size: 12px; color: var(--text-muted); max-width: 380px; margin-top: 4px;">Instant video link
+              detection with dedicated shortcuts for MP4, 320kbps MP3, In-app Browser, and FFmpeg tools.</div>
+          </div>
+
+          <button class="device-zoom-pill zoom-trigger" type="button"
+            aria-label="Open screenshot in full-screen lightbox">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>Click to inspect original 1080×2400 screenshot</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. Interactive Media Stream Simulator (Playground)
+         ========================================================================= -->
+    <section class="section" id="playground" aria-labelledby="playground-heading"
+      style="background-color: var(--bg-surface-subtle); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+      <div class="container-4xl">
+        <div class="section-header">
+          <span class="section-tag">Interactive Demo</span>
+          <h2 id="playground-heading" class="section-title">Test Pengu Stream Parsing</h2>
+          <p class="section-subtitle">Experience how Pengu analyzes media streams in real-time, splits video and audio
+            tracks, and matches high-resolution 4K codecs.</p>
+        </div>
+
+        <div class="playground-card">
+          <!-- URL Input Bar -->
+          <div class="simulator-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <input type="url" id="playground-input" class="simulator-input"
+              placeholder="Paste YouTube, Instagram, TikTok or web link..."
+              value="https://youtube.com/watch?v=sample-kalyani-4k" aria-label="Media link to parse">
+            <button id="playground-parse-btn" class="btn btn-accent btn-md" type="button">
+              <span>Parse Link &rarr;</span>
+            </button>
+          </div>
+
+          <!-- Quick Sample Pills -->
+          <div class="sample-pills-row" role="group" aria-label="Quick Demo Samples">
+            <span style="font-size: 12px; color: var(--text-muted);">Quick try:</span>
+            <button class="sample-pill" data-sample="yt" type="button">🎬 YouTube 4K (2160p AV01)</button>
+            <button class="sample-pill" data-sample="ig" type="button">📸 Instagram Reel (1080p)</button>
+            <button class="sample-pill" data-sample="tt" type="button">🎵 TikTok Clean (No Watermark)</button>
+            <button class="sample-pill" data-sample="sc" type="button">🎧 SoundCloud (320kbps MP3)</button>
+          </div>
+
+          <!-- Parsed Result Card (Matches Pengu Format Selection Screen) -->
+          <div id="parsed-media-box" class="parsed-media-box active" aria-live="polite">
+            <div class="parsed-media-header">
+              <img id="parsed-thumb" src="assets/screenshots/format-selection.jpg" alt="Video thumbnail"
+                class="parsed-thumbnail" width="100" height="60">
+              <div class="parsed-meta">
+                <h4 id="parsed-title">KALYANI (with Shreya Ghoshal) OFFICIAL MUSIC VIDEO | ARJN | KD...</h4>
+                <p id="parsed-author">MONEY VERSE RECORDS • Duration: 04:47</p>
+                <p style="font-size: 12px; color: var(--accent-primary); margin-top: 2px;">
+                  Subtitles: <span id="parsed-subs">English (India), Spanish, Hindi, French (4 available)</span>
+                </p>
+              </div>
+            </div>
+
+            <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">
+              Detected Media Streams &amp; Codecs:
+            </div>
+
+            <div id="parsed-formats-grid" class="format-selection-grid" role="radiogroup" aria-label="Format Selection">
+              <!-- Rendered via JavaScript -->
+            </div>
+
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 12px;">
+              <span style="font-size: 12px; color: var(--text-muted);">
+                ⚡ Handled by native Android yt-dlp binary + FFmpeg multi-stream muxer
+              </span>
+              <button class="btn btn-primary btn-sm download-modal-trigger" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download in Pengu App</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. Core Features Grid
+         ========================================================================= -->
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="container-7xl">
+        <div class="section-header">
+          <span class="section-tag">Engineering Highlights</span>
+          <h2 id="features-heading" class="section-title">Engineered for Quality &amp; Privacy</h2>
+          <p class="section-subtitle">No compromises. Every feature in Pengu is built to give you total control over
+            what, where, and how you download.</p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Card 1 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                <line x1="7" y1="2" x2="7" y2="22"></line>
+                <line x1="17" y1="2" x2="17" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <line x1="2" y1="7" x2="7" y2="7"></line>
+                <line x1="2" y1="17" x2="7" y2="17"></line>
+                <line x1="17" y1="17" x2="22" y2="17"></line>
+                <line x1="17" y1="7" x2="22" y2="7"></line>
+              </svg>
+            </div>
+            <h3 class="feature-title">Ultra HD 4K &amp; AV01 Codecs</h3>
+            <p class="feature-desc">Download in true 4K (3840×2160), 1440p, or 1080p at 60fps. Seamlessly merges
+              cutting-edge AV01 and VP9 video with high-fidelity audio streams.</p>
+            <span class="feature-pill-tag">Up to 2160p 60fps</span>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <h3 class="feature-title">Pristine 320 kbps MP3 Extraction</h3>
+            <p class="feature-desc">Extract lossless Opus or M4A streams without quality loss, or transcode to constant
+              bitrate 320 kbps MP3 with embedded cover art and metadata tags.</p>
+            <span class="feature-pill-tag">320 kbps CBR / Opus</span>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-pink">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <h3 class="feature-title">Built-In FFmpeg Trimming</h3>
+            <p class="feature-desc">Snip video clips, trim unwanted intros, create ringtones, or cut precise timestamps
+              before saving. Everything processes on-device with zero server uploads.</p>
+            <span class="feature-pill-tag">Native FFmpeg Core</span>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                </path>
+              </svg>
+            </div>
+            <h3 class="feature-title">In-App Browser &amp; Reel Sniffer</h3>
+            <p class="feature-desc">Browse Instagram Reels, TikTok feeds, and web video players directly inside Pengu.
+              Automatically detects embedded media links with a single tap.</p>
+            <span class="feature-pill-tag">Integrated WebView</span>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-cyan">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+            </div>
+            <h3 class="feature-title">Custom Commands &amp; yt-dlp Flags</h3>
+            <p class="feature-desc">Power users can pass custom command-line arguments: set custom proxy headers, limit
+              download speeds, inject cookie files, or extract full playlists.</p>
+            <span class="feature-pill-tag">CLI Terminal Support</span>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="feature-card">
+            <div class="feature-icon-wrap feature-icon-amber">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 class="feature-title">Zero Tracking &amp; Libre Software</h3>
+            <p class="feature-desc">No Google Analytics, no Firebase, no advertising SDKs, and no account required.
+              Published with full transparency and auto-updates from GitHub releases.</p>
+            <span class="feature-pill-tag">100% Private &amp; Open</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. Technical Specs & Under-The-Hood Architecture
+         ========================================================================= -->
+    <section class="section" id="specs" aria-labelledby="specs-heading"
+      style="background-color: var(--bg-surface-subtle); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+      <div class="container-7xl">
+        <div class="tools-split-grid">
+          <div>
+            <span class="section-tag">Under the Hood</span>
+            <h2 id="specs-heading" class="section-title">Built on Industry-Standard Media Toolchains</h2>
+            <p style="font-size: 16px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">
+              Pengu pairs the battle-tested power of <strong>yt-dlp</strong> and <strong>FFmpeg</strong> with an
+              ultra-responsive Android native interface. It runs completely offline on your device, muxing
+              multi-gigabyte 4K streams in seconds.
+            </p>
+
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 14px;">
+              <li style="display: flex; gap: 12px; font-size: 14px;">
+                <span style="color: var(--accent-green); font-weight: bold;">&check;</span>
+                <span><strong>Multi-Stream Muxing:</strong> Automatically merges adaptive DASH / HLS video streams with
+                  the highest bitrate OPUS or AAC audio channel.</span>
+              </li>
+              <li style="display: flex; gap: 12px; font-size: 14px;">
+                <span style="color: var(--accent-green); font-weight: bold;">&check;</span>
+                <span><strong>Cookie Authentication:</strong> Import browser cookies to download your private playlists,
+                  saved Instagram posts, or age-restricted content safely.</span>
+              </li>
+              <li style="display: flex; gap: 12px; font-size: 14px;">
+                <span style="color: var(--accent-green); font-weight: bold;">&check;</span>
+                <span><strong>Subtitle Integration:</strong> Download embedded or soft subtitles in SRT, VTT, and ASS
+                  formats in any available language.</span>
+              </li>
+              <li style="display: flex; gap: 12px; font-size: 14px;">
+                <span style="color: var(--accent-green); font-weight: bold;">&check;</span>
+                <span><strong>Storage Analytics:</strong> Live disk gauge tracks available storage (e.g. 343 MB / 221
+                  GB) so your device never runs out of space.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Developer Code Window -->
+          <div class="code-window">
+            <div class="code-window-header">
+              <div class="code-dots">
+                <div class="code-dot code-dot-red"></div>
+                <div class="code-dot code-dot-yellow"></div>
+                <div class="code-dot code-dot-green"></div>
+              </div>
+              <span class="code-window-title">pengu-terminal: custom-command</span>
+              <button class="btn btn-ghost btn-sm copy-btn"
+                data-copy="yt-dlp -f 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best' --add-metadata --embed-thumbnail"
+                aria-label="Copy terminal command">
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="code-content"><code><span class="code-comment"># Native Pengu yt-dlp execution pipeline</span>
+<span class="code-cmd">yt-dlp</span> \
+  <span class="code-flag">-f</span> <span class="code-arg">"401+251/bestvideo+bestaudio"</span> \
+  <span class="code-flag">--merge-output-format</span> <span class="code-arg">mkv</span> \
+  <span class="code-flag">--write-sub</span> <span class="code-flag">--sub-lang</span> <span class="code-arg">"en.*"</span> \
+  <span class="code-flag">--embed-thumbnail</span> \
+  <span class="code-flag">--add-metadata</span> \
+  <span class="code-flag">--concurrent-fragments</span> <span class="code-arg">5</span> \
+  <span class="code-arg">"https://youtube.com/watch?v=..."</span>
+
+<span class="code-comment"># Live Muxing via In-App FFmpeg</span>
+<span class="code-cmd">ffmpeg</span> <span class="code-flag">-i</span> video.webm <span class="code-flag">-i</span> audio.opus \
+  <span class="code-flag">-c:v</span> copy <span class="code-flag">-c:a</span> copy output_4k.mkv</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. Comparison Table
+         ========================================================================= -->
+    <section class="section" id="comparison" aria-labelledby="comparison-heading">
+      <div class="container-7xl">
+        <div class="section-header">
+          <span class="section-tag">Direct Comparison</span>
+          <h2 id="comparison-heading" class="section-title">How Pengu Compares</h2>
+          <p class="section-subtitle">See why power users are choosing Pengu over clunky alternatives and ad-laden store
+            downloaders.</p>
+        </div>
+
+        <div class="mobile-table-hint" aria-hidden="true">
+          <span>👈 Scroll horizontally to compare features 👉</span>
+        </div>
+        <div class="table-responsive">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th scope="col" style="min-width: 160px;">Feature</th>
+                <th scope="col" class="col-highlight" style="min-width: 170px;">🐧 Pengu (v1.1.0)</th>
+                <th scope="col" style="min-width: 120px;">Seal</th>
+                <th scope="col" style="min-width: 150px;">Generic Play Store Apps</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>4K 2160p &amp; AV01 Support</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Full 4K 60fps</span></td>
+                <td><span class="check-icon">&check; Yes</span></td>
+                <td><span class="cross-icon">&cross; Capped at 720p/1080p</span></td>
+              </tr>
+              <tr>
+                <td><strong>In-App FFmpeg Audio Trimmer</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Built-in Trimmer</span></td>
+                <td><span class="cross-icon">&cross; Basic</span></td>
+                <td><span class="cross-icon">&cross; Paywalled</span></td>
+              </tr>
+              <tr>
+                <td><strong>Built-in In-App Browser</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Sniffs Reels &amp; Web</span></td>
+                <td><span class="cross-icon">&cross; No (external only)</span></td>
+                <td><span class="cross-icon">&cross; Injected full-screen ads</span></td>
+              </tr>
+              <tr>
+                <td><strong>Custom Terminal / yt-dlp Arguments</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Full CLI Support</span></td>
+                <td><span class="check-icon">&check; Yes</span></td>
+                <td><span class="cross-icon">&cross; None</span></td>
+              </tr>
+              <tr>
+                <td><strong>Cookie Authentication Manager</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Integrated Cookie UI</span></td>
+                <td><span class="check-icon">&check; Yes</span></td>
+                <td><span class="cross-icon">&cross; Account risks</span></td>
+              </tr>
+              <tr>
+                <td><strong>Storage Analyzer &amp; Auto-Categorization</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; Real-time Disk Gauge</span></td>
+                <td><span class="cross-icon">&cross; Simple list</span></td>
+                <td><span class="cross-icon">&cross; None</span></td>
+              </tr>
+              <tr>
+                <td><strong>Zero Ads &amp; Zero Trackers</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; 100% Clean &amp; Free</span></td>
+                <td><span class="check-icon">&check; Free</span></td>
+                <td><span class="cross-icon">&cross; Popups, banners &amp; subscriptions</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. Download APK Section
+         ========================================================================= -->
+    <section class="section" id="download" aria-labelledby="download-heading"
+      style="background-color: var(--bg-surface-subtle); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+      <div class="container-7xl">
+        <div class="download-card">
+          <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            <img src="assets/icons/pengu-logo.svg" alt="Pengu Logo" width="48" height="48" style="border-radius: 12px;">
+            <div style="text-align: left;">
+              <div style="font-size: 18px; font-weight: 700;">Pengu for Android</div>
+              <div style="font-size: 13px; color: var(--text-muted);">Package: <code>com.devrayan.pengu</code></div>
+            </div>
+          </div>
+
+          <h2 id="download-heading" class="section-title">Get Pengu v1.1.0</h2>
+          <p style="font-size: 16px; color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            Free, open-source, and verified clean. Choose the APK build matching your phone architecture.
+          </p>
+
+          <div class="download-specs-grid">
+            <div class="spec-chip">
+              <span style="color: var(--text-muted);">Version:</span>
+              <strong class="tabular-nums">1.1.0</strong>
+            </div>
+            <div class="spec-chip">
+              <span style="color: var(--text-muted);">Architectures:</span>
+              <strong>ARM64 • ARMv7 • x86 • Universal</strong>
+            </div>
+            <div class="spec-chip">
+              <span style="color: var(--text-muted);">Requires:</span>
+              <strong>Android 8.0 (Oreo) or later</strong>
+            </div>
+            <div class="spec-chip">
+              <span style="color: var(--text-muted);">Publisher:</span>
+              <strong>Dev Rayan</strong>
+            </div>
+          </div>
+
+          <div class="hero-cta-container" style="align-items: center; justify-content: center;">
+            <!-- Side-by-side Button Pair (Universal Download + More Downloads Modal) -->
+            <div class="hero-cta-pair" style="max-width: 480px;">
+              <!-- 1. Main Direct Universal Download Button -->
+              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+                 class="btn btn-accent btn-lg btn-universal-download" download="Pengu-1.1.0-generic-universal.apk">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span class="btn-text-full">Download APK (Universal)</span>
+                <span class="btn-text-mobile">Universal APK</span>
+              </a>
+
+              <!-- 2. More Downloads Button (Right beside it, triggers modal with 4 builds) -->
+              <button class="btn btn-secondary btn-lg download-modal-trigger btn-more-downloads"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label="View 4 architecture builds in popup">
+                <svg class="btn-icon-desktop" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>More Downloads ▾</span>
+              </button>
+            </div>
+
+            <!-- 3. GitHub Repo Link -->
+            <a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg btn-github-sub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>GitHub Repository (v1.1.0)</span>
+            </a>
+          </div>
+
+          <div style="margin-top: 24px; font-size: 13px; color: var(--text-muted);">
+            ⚡ Direct in-app updates supported via GitHub releases. You can toggle auto-updates inside <em>Settings &gt;
+              About</em>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         8. FAQ Section
+         ========================================================================= -->
+    <section class="section" id="faq" aria-labelledby="faq-heading">
+      <div class="container-7xl">
+        <div class="section-header">
+          <span class="section-tag">Got Questions?</span>
+          <h2 id="faq-heading" class="section-title">Frequently Asked Questions</h2>
+          <p class="section-subtitle">Everything you need to know about installing, using, and troubleshooting Pengu.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false" type="button">
+              <span>Is Pengu completely free to use?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-body">
+              Yes, 100%. Pengu is free and libre software created by Dev Rayan. There are zero subscriptions, no
+              paywalled features, no ads, and no in-app purchases.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false" type="button">
+              <span>How does Pengu download 4K video when YouTube separates audio and video?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-body">
+              YouTube delivers 1080p, 1440p, and 4K 2160p video as standalone adaptive streams without audio. Pengu
+              automatically downloads both the highest quality video stream (AV01/VP9) and audio stream (Opus/AAC), then
+              uses on-device FFmpeg to multiplex them into a single flawless MP4 or MKV file without any loss of
+              quality.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false" type="button">
+              <span>Can I download private Instagram Reels or age-restricted YouTube videos?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-body">
+              Yes! Pengu features both an <strong>In-App Browser</strong> (where you can log in to your account and
+              download directly from your feed) and a dedicated <strong>Cookies Manager</strong> (under <em>Drawer &gt;
+                Cookies</em>) to import your netscape cookies file safely.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false" type="button">
+              <span>Where are downloaded media files saved on my phone?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-body">
+              By default, files are saved in your phone's public <code>/storage/emulated/0/Download/Pengu</code>
+              directory, making them instantly accessible in your favorite gallery or music player. You can change the
+              target folder anytime under <em>Settings &gt; Download directory</em>.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" aria-expanded="false" type="button">
+              <span>How do I receive app updates?</span>
+              <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="faq-body">
+              Pengu features built-in auto-update checking. When a new version is released on GitHub, the app will
+              notify you with the changelog and allow you to install the update directly with one tap.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       9. Site Footer
+       ========================================================================= -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container-7xl">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#" class="brand-link" aria-label="Pengu Homepage">
+            <img src="assets/icons/pengu-logo.svg" alt="Pengu mascot logo" class="brand-logo-img" width="32"
+              height="32">
+            <span>Pengu</span>
+          </a>
+          <p>
+            The quiet, ultra-fast, and privacy-respecting media downloader and audio trimmer for Android. Powered by
+            yt-dlp and FFmpeg.
+          </p>
+          <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted);">
+            Developed by <strong>Dev Rayan</strong> (<code>com.devrayan.pengu</code>)
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>Navigation</h5>
+          <ul>
+            <li><a href="#device-showcase">App Preview</a></li>
+            <li><a href="#playground">Live Simulator</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#download">Download APK</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Open Source</h5>
+          <ul>
+            <li><a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer">GitHub
+                Repository</a></li>
+            <li><a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener noreferrer">yt-dlp Project</a>
+            </li>
+            <li><a href="https://ffmpeg.org/" target="_blank" rel="noopener noreferrer">FFmpeg Multimedia</a></li>
+            <li><a href="https://github.com/Zeus756653658/Pengu/releases" target="_blank" rel="noopener noreferrer">Changelog &amp; Releases</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Community &amp; Legal</h5>
+          <ul>
+            <li><a href="https://github.com/Zeus756653658/Pengu/issues" target="_blank" rel="noopener noreferrer">Bug
+                Reports</a></li>
+            <li><a href="https://github.com/Zeus756653658/Pengu/issues" target="_blank" rel="noopener noreferrer">Feature
+                Requests</a></li>
+            <li><a href="#download">Libre Software License</a></li>
+            <li><a href="#faq">Privacy Assurance</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 Dev Rayan. Licensed under MIT / Libre Software guidelines. Built with UI-Skills.
+        </div>
+        <div style="display: flex; gap: 16px;">
+          <span>v1.1.0</span>
+          <span>Android 8.0+</span>
+          <span>No Ads</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       10. Full-Resolution Lightbox Modal (Inspect original screenshots)
+       ========================================================================= -->
+  <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-label="Full resolution screenshot modal">
+    <div class="lightbox-content">
+      <button id="lightbox-close" class="lightbox-close-btn" aria-label="Close screenshot modal" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <img id="lightbox-img" src="" alt="Screenshot Full View" class="lightbox-img">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       11. Download Option Popup Modal (4 Architecture Builds)
+       ========================================================================= -->
+  <div id="download-modal" class="download-modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="download-modal-title">
+    <div class="download-modal-card">
+      <div class="download-modal-header">
+        <div class="download-modal-header-left">
+          <img src="assets/icons/pengu-logo.svg" alt="Pengu Mascot" class="download-modal-icon" width="44" height="44">
+          <div>
+            <h3 id="download-modal-title" class="download-modal-title">More Download Options</h3>
+            <p class="download-modal-subtitle">Choose your device architecture &bull; v<span class="tabular-nums">1.1.0</span></p>
+          </div>
+        </div>
+        <button id="download-modal-close" class="download-modal-close-btn" aria-label="Close download options modal" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="download-modal-body">
+        <!-- 1. ARM64-v8a (RECOMMENDED) -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-arm64-v8a.apk" class="download-option-item recommended" download="Pengu-1.1.0-generic-arm64-v8a.apk">
+          <div class="download-option-info">
+            <div class="download-option-header">
+              <span class="download-arch-name">ARM64-v8a</span>
+              <span class="download-arch-badge badge-recommended">&starf; RECOMMENDED</span>
+            </div>
+            <p class="download-option-desc">Best for modern phones (Samsung, Pixel, OnePlus, Xiaomi, Realme, Moto, Android 8-15)</p>
+          </div>
+          <div class="download-option-meta">
+            <span class="download-size-tag tabular-nums">40.9 MB</span>
+            <span class="download-action-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- 2. ARMeabi-v7a (32-bit) -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-armeabi-v7a.apk" class="download-option-item" download="Pengu-1.1.0-generic-armeabi-v7a.apk">
+          <div class="download-option-info">
+            <div class="download-option-header">
+              <span class="download-arch-name">ARMeabi-v7a</span>
+              <span class="download-arch-badge">32-BIT LEGACY</span>
+            </div>
+            <p class="download-option-desc">For older 32-bit Android devices and entry-level chipsets</p>
+          </div>
+          <div class="download-option-meta">
+            <span class="download-size-tag tabular-nums">38.5 MB</span>
+            <span class="download-action-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- 3. x86_64 -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-x86_64.apk" class="download-option-item" download="Pengu-1.1.0-generic-x86_64.apk">
+          <div class="download-option-info">
+            <div class="download-option-header">
+              <span class="download-arch-name">x86_64</span>
+              <span class="download-arch-badge">64-BIT PC / EMULATOR</span>
+            </div>
+            <p class="download-option-desc">For 64-bit Android Emulators (Bluestacks, LDPlayer, Nox), ChromeOS, WSA</p>
+          </div>
+          <div class="download-option-meta">
+            <span class="download-size-tag tabular-nums">42.9 MB</span>
+            <span class="download-action-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- 4. x86 -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-x86.apk" class="download-option-item" download="Pengu-1.1.0-generic-x86.apk">
+          <div class="download-option-info">
+            <div class="download-option-header">
+              <span class="download-arch-name">x86</span>
+              <span class="download-arch-badge">32-BIT EMULATOR</span>
+            </div>
+            <p class="download-option-desc">For 32-bit x86 Android virtual machines and PC emulators</p>
+          </div>
+          <div class="download-option-meta">
+            <span class="download-size-tag tabular-nums">42.1 MB</span>
+            <span class="download-action-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download</span>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <div class="download-modal-footer">
+        <span>Main Universal APK is on the primary button.</span>
+        <a href="https://github.com/Zeus756653658/Pengu/releases/tag/1.1.0" target="_blank" rel="noopener noreferrer">
+          <span>View Release on GitHub</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Download Bar (Visible only on screens <= 768px) -->
+  <aside class="mobile-sticky-bar" id="mobile-sticky-bar" aria-label="Quick Mobile Download Bar">
+    <div class="mobile-sticky-content">
+      <div class="mobile-sticky-left">
+        <img src="assets/icons/pengu-logo.svg" alt="Pengu Logo" width="30" height="30" class="mobile-sticky-logo">
+        <div class="mobile-sticky-meta">
+          <span class="mobile-sticky-name">Pengu</span>
+          <span class="mobile-sticky-ver tabular-nums">v1.1.0 • Free</span>
+        </div>
+      </div>
+      <div class="mobile-sticky-actions">
+        <!-- Main Universal Download -->
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+           class="btn btn-accent btn-sm mobile-sticky-dl"
+           download="Pengu-1.1.0-generic-universal.apk"
+           aria-label="Direct Download Universal APK">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>APK</span>
+        </a>
+        <!-- More Downloads Modal Trigger Beside It -->
+        <button class="btn btn-secondary btn-sm download-modal-trigger mobile-sticky-more"
+                type="button"
+                aria-haspopup="dialog"
+                aria-label="View 4 architecture builds in popup">
+          <span>More ▾</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Scripts -->
+  <script src="js/app.js"></script>
+</body>
+
+</html>
