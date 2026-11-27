@@ -1,10 +1,478 @@
 /**
  * PENGU WEBSITE INTERACTIVE ENGINE
- * Governed by UI-Skills (DESIGN.md, baseline-ui, device-frames, fixing-accessibility)
+ * Governed by UI-Skills (DESIGN.md, baseline-ui, device-frames, fixing-accessibility, fixing-motion-performance)
  */
+
+const MOTION_EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const MOTION_EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)';
+const activeMotionHandles = new WeakMap();
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Runs an interruptible Web Animations API transition on a single element. */
+function runMotion(el, keyframes, options) {
+  if (!el || typeof el.animate !== 'function' || prefersReducedMotion()) return null;
+  const prev = activeMotionHandles.get(el);
+  if (prev) {
+    try {
+      prev.cancel();
+    } catch (_) {
+      // Ignore already finished animations
+    }
+  }
+  const anim = el.animate(keyframes, {
+    duration: 200,
+    easing: MOTION_EASE_OUT,
+    fill: 'none',
+    ...options
+  });
+  activeMotionHandles.set(el, anim);
+  anim.addEventListener('finish', () => {
+    if (activeMotionHandles.get(el) === anim) activeMotionHandles.delete(el);
+  }, { once: true });
+  return anim;
+}
+
+const preloadedScreens = new Set();
+
+function preloadScreenSrc(src) {
+  if (!src || preloadedScreens.has(src)) return;
+  preloadedScreens.add(src);
+  const img = new Image();
+  img.src = src;
+}
+
+/** Cancel any active WAAPI motion handle safely on an element. */
+function cancelMotion(el) {
+  if (!el) return;
+  const prev = activeMotionHandles.get(el);
+  if (prev) {
+    try {
+      prev.cancel();
+    } catch (_) {
+      // Ignore completed animation handles
+    }
+    activeMotionHandles.delete(el);
+  }
+}
+
+/** Shared horizontal native-app swipe pager + keyboard/button/tab controller. */
+function createSwipeShowcase({
+  stageEl,
+  imgEl,
+  keys,
+  captionTitle = null,
+  captionDesc = null,
+  counterEl = null,
+  usePeek = true,
+  onSelect = null
+}) {
+  if (!stageEl || !imgEl || !Array.isArray(keys) || keys.length === 0) return null;
+
+  let peekImg = null;
+  if (usePeek) {
+    peekImg = document.createElement('img');
+    peekImg.className = `${imgEl.className} device-screen-peek`;
+    peekImg.alt = '';
+    peekImg.setAttribute('aria-hidden', 'true');
+    peekImg.draggable = false;
+    imgEl.insertAdjacentElement('afterend', peekImg);
+  }
+
+  let activeIndex = 0;
+  let transitionToken = 0;
+
+  function updateMeta(index, animateCaption = true) {
+    const key = keys[index];
+    const data = SCREEN_DATA[key];
+    if (!data) return;
+
+    if (counterEl) {
+      counterEl.textContent = `${index + 1} / ${keys.length}`;
+    }
+
+    if (captionTitle) {
+      captionTitle.textContent = data.title;
+      if (animateCaption) {
+        runMotion(captionTitle, [
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 180, easing: MOTION_EASE_OUT });
+      }
+    }
+
+    if (captionDesc) {
+      captionDesc.textContent = data.desc;
+      if (animateCaption) {
+        runMotion(captionDesc, [
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 210, delay: 25, fill: 'backwards', easing: MOTION_EASE_OUT });
+      }
+    }
+
+    // Warm neighboring screenshots cleanly for instant hand swipes
+    preloadScreenSrc(SCREEN_DATA[keys[(index + 1) % keys.length]]?.src);
+    preloadScreenSrc(SCREEN_DATA[keys[(index - 1 + keys.length) % keys.length]]?.src);
+  }
+
+  function resetDragStyles() {
+    cancelMotion(imgEl);
+    cancelMotion(peekImg);
+    imgEl.style.transform = '';
+    imgEl.style.opacity = '';
+    if (peekImg) {
+      peekImg.style.transform = '';
+      peekImg.style.opacity = '0';
+    }
+  }
+
+  function commitIndex(nextIndex, shouldNotify = true) {
+    const prevIndex = activeIndex;
+    activeIndex = ((nextIndex % keys.length) + keys.length) % keys.length;
+    const data = SCREEN_DATA[keys[activeIndex]];
+    if (data) {
+      imgEl.src = data.src;
+      imgEl.alt = data.title;
+    }
+    resetDragStyles();
+    updateMeta(activeIndex, shouldNotify);
+    if (shouldNotify && typeof onSelect === 'function') {
+      onSelect(keys[activeIndex], activeIndex, prevIndex);
+    }
+  }
+
+  function goTo(targetIndex, explicitDirection = 0) {
+    const wrappedTarget = ((targetIndex % keys.length) + keys.length) % keys.length;
+    if (wrappedTarget === activeIndex) return;
+
+    const dir = explicitDirection !== 0
+      ? explicitDirection
+      : (wrappedTarget > activeIndex ? 1 : -1);
+    const targetData = SCREEN_DATA[keys[wrappedTarget]];
+    if (!targetData) return;
+
+    const token = ++transitionToken;
+    resetDragStyles();
+
+    if (prefersReducedMotion() || typeof imgEl.animate !== 'function') {
+      commitIndex(wrappedTarget, true);
+      return;
+    }
+
+    const width = stageEl.clientWidth || 300;
+    if (peekImg) {
+      peekImg.src = targetData.src;
+      peekImg.style.opacity = '1';
+
+      const prevIndex = activeIndex;
+      activeIndex = wrappedTarget;
+      updateMeta(activeIndex, true);
+      if (typeof onSelect === 'function') {
+        onSelect(keys[activeIndex], activeIndex, prevIndex);
+      }
+
+      runMotion(imgEl, [
+        { transform: 'translate3d(0, 0, 0)' },
+        { transform: `translate3d(${-dir * width}px, 0, 0)` }
+      ], { duration: 240, easing: MOTION_EASE_OUT });
+
+      const inAnim = runMotion(peekImg, [
+        { transform: `translate3d(${dir * width}px, 0, 0)` },
+        { transform: 'translate3d(0, 0, 0)' }
+      ], { duration: 240, easing: MOTION_EASE_OUT });
+
+      if (inAnim) {
+        inAnim.addEventListener('finish', () => {
+          if (transitionToken !== token) return;
+          imgEl.src = targetData.src;
+          imgEl.alt = targetData.title;
+          resetDragStyles();
+        }, { once: true });
+      } else {
+        imgEl.src = targetData.src;
+        imgEl.alt = targetData.title;
+        resetDragStyles();
+      }
+      return;
+    }
+
+    // Single-image slide crossfade (e.g. responsive variable-aspect Lightbox)
+    const exitAnim = runMotion(imgEl, [
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      { opacity: 0, transform: `translate3d(${-dir * 28}px, 0, 0)` }
+    ], { duration: 100, easing: MOTION_EASE_IN });
+
+    const finishSwap = () => {
+      if (transitionToken !== token) return;
+      commitIndex(wrappedTarget, true);
+      runMotion(imgEl, [
+        { opacity: 0, transform: `translate3d(${dir * 28}px, 0, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+      ], { duration: 220, easing: MOTION_EASE_OUT });
+    };
+
+    if (exitAnim) {
+      exitAnim.addEventListener('finish', finishSwap, { once: true });
+    } else {
+      finishSwap();
+    }
+  }
+
+  // Real-time 1:1 Pointer (Finger Touch & Mouse Drag) Swipe Handler
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let dragWidth = 300;
+  let isHorizontalDrag = false;
+  let dragAbandoned = false;
+  let lastDx = 0;
+  let lastStep = 0;
+
+  function endDragTracking() {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    if (pointerId !== null) {
+      try {
+        if (stageEl.hasPointerCapture(pointerId)) stageEl.releasePointerCapture(pointerId);
+      } catch (_) {
+        // Ignore if pointer capture already released
+      }
+    }
+    stageEl.classList.remove('is-dragging');
+    pointerId = null;
+  }
+
+  function onPointerMove(e) {
+    if (e.pointerId !== pointerId || dragAbandoned) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (!isHorizontalDrag) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+        dragAbandoned = true;
+        endDragTracking();
+        return;
+      }
+      if (Math.abs(dx) < 8) return;
+
+      isHorizontalDrag = true;
+      transitionToken++;
+      cancelMotion(imgEl);
+      cancelMotion(peekImg);
+      stageEl.classList.add('is-dragging');
+      try {
+        stageEl.setPointerCapture(pointerId);
+      } catch (_) {
+        // Fallback to window listeners safely
+      }
+    }
+
+    lastDx = Math.max(-dragWidth, Math.min(dragWidth, dx));
+    const step = lastDx < 0 ? 1 : -1;
+
+    if (peekImg) {
+      if (step !== lastStep) {
+        lastStep = step;
+        const neighborIdx = (activeIndex + step + keys.length) % keys.length;
+        const neighborData = SCREEN_DATA[keys[neighborIdx]];
+        if (neighborData) {
+          peekImg.src = neighborData.src;
+          peekImg.style.opacity = '1';
+        }
+      }
+      imgEl.style.transform = `translate3d(${lastDx}px, 0, 0)`;
+      peekImg.style.transform = `translate3d(${step * dragWidth + lastDx}px, 0, 0)`;
+    } else {
+      const ratio = Math.min(Math.abs(lastDx) / 360, 0.45);
+      imgEl.style.transform = `translate3d(${lastDx}px, 0, 0)`;
+      imgEl.style.opacity = String(1 - ratio);
+    }
+  }
+
+  function finalizeSwipe(cancelled = false) {
+    const wasDragging = isHorizontalDrag;
+    const dx = lastDx;
+    const step = dx < 0 ? 1 : -1;
+    const elapsed = Math.max(1, performance.now() - startTime);
+    const velocity = Math.abs(dx) / elapsed;
+    const shouldCommit = !cancelled && wasDragging && (
+      Math.abs(dx) >= Math.min(54, dragWidth * 0.18) ||
+      (velocity >= 0.3 && Math.abs(dx) >= 18)
+    );
+
+    isHorizontalDrag = false;
+    dragAbandoned = false;
+    lastDx = 0;
+    lastStep = 0;
+    endDragTracking();
+
+    if (!wasDragging) return;
+
+    stageEl.dataset.suppressClickUntil = String(Date.now() + 340);
+    const token = ++transitionToken;
+
+    if (shouldCommit) {
+      const targetIndex = (activeIndex + step + keys.length) % keys.length;
+      const targetData = SCREEN_DATA[keys[targetIndex]];
+      if (!targetData) {
+        resetDragStyles();
+        return;
+      }
+
+      if (prefersReducedMotion() || typeof imgEl.animate !== 'function') {
+        commitIndex(targetIndex, true);
+        return;
+      }
+
+      if (peekImg) {
+        const prevIndex = activeIndex;
+        activeIndex = targetIndex;
+        updateMeta(activeIndex, true);
+        if (typeof onSelect === 'function') {
+          onSelect(keys[activeIndex], activeIndex, prevIndex);
+        }
+
+        runMotion(imgEl, [
+          { transform: `translate3d(${dx}px, 0, 0)` },
+          { transform: `translate3d(${-step * dragWidth}px, 0, 0)` }
+        ], { duration: 220, easing: MOTION_EASE_OUT });
+
+        const commitAnim = runMotion(peekImg, [
+          { transform: `translate3d(${step * dragWidth + dx}px, 0, 0)` },
+          { transform: 'translate3d(0, 0, 0)' }
+        ], { duration: 220, easing: MOTION_EASE_OUT });
+
+        if (commitAnim) {
+          commitAnim.addEventListener('finish', () => {
+            if (transitionToken !== token) return;
+            imgEl.src = targetData.src;
+            imgEl.alt = targetData.title;
+            resetDragStyles();
+          }, { once: true });
+        } else {
+          imgEl.src = targetData.src;
+          imgEl.alt = targetData.title;
+          resetDragStyles();
+        }
+      } else {
+        const currentOpacity = imgEl.style.opacity || '1';
+        const outAnim = runMotion(imgEl, [
+          { opacity: currentOpacity, transform: `translate3d(${dx}px, 0, 0)` },
+          { opacity: 0, transform: `translate3d(${-step * 60}px, 0, 0)` }
+        ], { duration: 110, easing: MOTION_EASE_IN });
+
+        const swapIn = () => {
+          if (transitionToken !== token) return;
+          commitIndex(targetIndex, true);
+          runMotion(imgEl, [
+            { opacity: 0, transform: `translate3d(${step * 32}px, 0, 0)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ], { duration: 220, easing: MOTION_EASE_OUT });
+        };
+
+        if (outAnim) outAnim.addEventListener('finish', swapIn, { once: true });
+        else swapIn();
+      }
+      return;
+    }
+
+    // Rubber-band snap back if swipe threshold wasn't reached
+    if (prefersReducedMotion() || typeof imgEl.animate !== 'function') {
+      resetDragStyles();
+      return;
+    }
+
+    if (peekImg) {
+      runMotion(peekImg, [
+        { transform: `translate3d(${step * dragWidth + dx}px, 0, 0)` },
+        { transform: `translate3d(${step * dragWidth}px, 0, 0)` }
+      ], { duration: 180, easing: MOTION_EASE_OUT });
+    }
+
+    const snapAnim = runMotion(imgEl, [
+      { transform: `translate3d(${dx}px, 0, 0)`, opacity: imgEl.style.opacity || '1' },
+      { transform: 'translate3d(0, 0, 0)', opacity: '1' }
+    ], { duration: 180, easing: MOTION_EASE_OUT });
+
+    if (snapAnim) {
+      snapAnim.addEventListener('finish', () => {
+        if (transitionToken === token) resetDragStyles();
+      }, { once: true });
+    } else {
+      resetDragStyles();
+    }
+  }
+
+  function onPointerUp(e) {
+    if (e.pointerId !== pointerId) return;
+    finalizeSwipe(false);
+  }
+
+  function onPointerCancel(e) {
+    if (e.pointerId !== pointerId) return;
+    finalizeSwipe(true);
+  }
+
+  stageEl.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    if (pointerId !== null) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    startTime = performance.now();
+    dragWidth = stageEl.clientWidth || 300;
+    isHorizontalDrag = false;
+    dragAbandoned = false;
+    lastDx = 0;
+    lastStep = 0;
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+  });
+
+  stageEl.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(activeIndex - 1, -1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(activeIndex + 1, 1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      stageEl.click();
+    }
+  });
+
+  updateMeta(0, false);
+
+  return {
+    getIndex: () => activeIndex,
+    setKeys: (newKeys, startKey) => {
+      if (!Array.isArray(newKeys) || newKeys.length === 0) return;
+      keys = newKeys;
+      const foundIdx = keys.indexOf(startKey);
+      commitIndex(foundIdx >= 0 ? foundIdx : 0, false);
+    },
+    setIndexImmediate: (targetKeyOrIndex) => {
+      const idx = typeof targetKeyOrIndex === 'number'
+        ? targetKeyOrIndex
+        : keys.indexOf(targetKeyOrIndex);
+      commitIndex(idx >= 0 ? idx : 0, false);
+    },
+    goTo,
+    prev: () => goTo(activeIndex - 1, -1),
+    next: () => goTo(activeIndex + 1, 1)
+  };
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
+  initMotionSystem();
   initDeviceShowcase();
   initMusicShowcase();
   initLightbox();
@@ -17,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ---------------------------------------------------------
-   1. Theme Management (Dark / Light with system fallback)
+   1. Theme Management (Dark / Light with Icon Morph)
    --------------------------------------------------------- */
 function initTheme() {
   const toggleBtn = document.getElementById('theme-toggle');
@@ -25,7 +493,7 @@ function initTheme() {
 
   const savedTheme = localStorage.getItem('pengu-theme');
   const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  
+
   if (savedTheme) {
     document.documentElement.setAttribute('data-theme', savedTheme);
   } else if (systemPrefersLight) {
@@ -34,22 +502,23 @@ function initTheme() {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
 
-  updateThemeIcon();
+  updateThemeIcon(false);
 
   toggleBtn.addEventListener('click', () => {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-    
+
     document.documentElement.setAttribute('data-theme', newTheme);
     localStorage.setItem('pengu-theme', newTheme);
-    updateThemeIcon();
+    updateThemeIcon(true);
   });
 
-  function updateThemeIcon() {
+  function updateThemeIcon(shouldAnimate) {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     const sunIcon = toggleBtn.querySelector('.icon-sun');
     const moonIcon = toggleBtn.querySelector('.icon-moon');
-    
+    const incomingIcon = currentTheme === 'light' ? moonIcon : sunIcon;
+
     if (currentTheme === 'light') {
       if (sunIcon) sunIcon.style.display = 'none';
       if (moonIcon) moonIcon.style.display = 'block';
@@ -58,6 +527,13 @@ function initTheme() {
       if (sunIcon) sunIcon.style.display = 'block';
       if (moonIcon) moonIcon.style.display = 'none';
       toggleBtn.setAttribute('aria-label', 'Switch to light theme');
+    }
+
+    if (shouldAnimate && incomingIcon) {
+      runMotion(incomingIcon, [
+        { opacity: 0, transform: 'scale(0.55) rotate(-32deg)' },
+        { opacity: 1, transform: 'scale(1) rotate(0deg)' }
+      ], { duration: 200, easing: MOTION_EASE_OUT });
     }
   }
 }
@@ -127,94 +603,115 @@ let currentScreenKey = 'home';
 let currentMusicKey = 'musicPlayer';
 
 function initDeviceShowcase() {
+  const stageEl = document.getElementById('device-screen-stage');
   const screenImg = document.getElementById('device-screen-img');
-  const tabButtons = document.querySelectorAll('.device-tabs-nav .device-tab-btn[data-screen]');
+  const tabButtons = Array.from(document.querySelectorAll('.device-tabs-nav .device-tab-btn[data-screen]'));
   const captionTitle = document.getElementById('device-caption-title');
   const captionDesc = document.getElementById('device-caption-desc');
+  const counterEl = document.getElementById('device-pager-counter');
+  const prevBtn = document.getElementById('device-prev-btn');
+  const nextBtn = document.getElementById('device-next-btn');
 
-  if (!screenImg) return;
+  if (!stageEl || !screenImg || tabButtons.length === 0) return;
 
-  tabButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetScreen = btn.getAttribute('data-screen');
-      if (!targetScreen || targetScreen === currentScreenKey) return;
+  const keys = tabButtons.map(btn => btn.getAttribute('data-screen')).filter(Boolean);
 
-      tabButtons.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
+  function syncActiveTab(targetIdx, prevIdx) {
+    const prevBtnEl = tabButtons[prevIdx];
+    const prevRect = prevBtnEl ? prevBtnEl.getBoundingClientRect() : null;
+    const nextTab = tabButtons[targetIdx];
+    if (!nextTab) return;
 
-      // Auto-center the active tab in the horizontally scrollable bar on mobile
-      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-
-      switchScreen(targetScreen);
+    currentScreenKey = keys[targetIdx];
+    tabButtons.forEach((b, i) => {
+      const isActive = i === targetIdx;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
+
+    if (prevRect && prevBtnEl !== nextTab) {
+      const nextRect = nextTab.getBoundingClientRect();
+      if (Math.abs(prevRect.top - nextRect.top) < 8) {
+        const dx = Math.max(-28, Math.min(28, prevRect.left - nextRect.left));
+        runMotion(nextTab, [
+          { transform: `translateX(${dx}px) scale(0.96)` },
+          { transform: 'translateX(0) scale(1)' }
+        ], { duration: 200, easing: MOTION_EASE_OUT });
+      }
+    }
+
+    nextTab.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  const pager = createSwipeShowcase({
+    stageEl,
+    imgEl: screenImg,
+    keys,
+    captionTitle,
+    captionDesc,
+    counterEl,
+    usePeek: true,
+    onSelect: (_, idx, prevIdx) => syncActiveTab(idx, prevIdx)
   });
 
-  function switchScreen(screenKey) {
-    const data = SCREEN_DATA[screenKey];
-    if (!data) return;
+  if (!pager) return;
 
-    currentScreenKey = screenKey;
+  tabButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => pager.goTo(idx));
+  });
 
-    // Smooth compositor transition (baseline-ui: max 200ms)
-    screenImg.style.opacity = '0';
-    screenImg.style.transform = 'scale(0.98)';
-
-    setTimeout(() => {
-      screenImg.src = data.src;
-      screenImg.alt = data.title;
-      screenImg.style.opacity = '1';
-      screenImg.style.transform = 'scale(1)';
-
-      if (captionTitle) captionTitle.textContent = data.title;
-      if (captionDesc) captionDesc.textContent = data.desc;
-    }, 150);
-  }
+  if (prevBtn) prevBtn.addEventListener('click', () => pager.prev());
+  if (nextBtn) nextBtn.addEventListener('click', () => pager.next());
 }
 
 /* ---------------------------------------------------------
    2B. Music UI & Echo Sound FX Section Switcher
    --------------------------------------------------------- */
 function initMusicShowcase() {
+  const stageEl = document.getElementById('music-screen-stage');
   const musicImg = document.getElementById('music-screen-img');
-  const controls = document.querySelectorAll('[data-music-screen]');
+  const controls = Array.from(document.querySelectorAll('[data-music-screen]'));
   const captionTitle = document.getElementById('music-caption-title');
   const captionDesc = document.getElementById('music-caption-desc');
+  const counterEl = document.getElementById('music-pager-counter');
+  const prevBtn = document.getElementById('music-prev-btn');
+  const nextBtn = document.getElementById('music-next-btn');
 
-  if (!musicImg || controls.length === 0) return;
+  if (!stageEl || !musicImg || controls.length === 0) return;
+
+  const keys = Array.from(new Set(controls.map(c => c.getAttribute('data-music-screen')).filter(Boolean)));
+
+  function syncMusicControls(key) {
+    currentMusicKey = key;
+    controls.forEach(item => {
+      const isMatch = item.getAttribute('data-music-screen') === key;
+      item.classList.toggle('active', isMatch);
+      item.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+  }
+
+  const pager = createSwipeShowcase({
+    stageEl,
+    imgEl: musicImg,
+    keys,
+    captionTitle,
+    captionDesc,
+    counterEl,
+    usePeek: true,
+    onSelect: (key) => syncMusicControls(key)
+  });
+
+  if (!pager) return;
 
   controls.forEach(ctrl => {
     ctrl.addEventListener('click', () => {
-      const targetKey = ctrl.getAttribute('data-music-screen');
-      if (!targetKey || targetKey === currentMusicKey) return;
-      const data = SCREEN_DATA[targetKey];
-      if (!data) return;
-
-      currentMusicKey = targetKey;
-
-      controls.forEach(item => {
-        const isMatch = item.getAttribute('data-music-screen') === targetKey;
-        item.classList.toggle('active', isMatch);
-        item.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-      });
-
-      musicImg.style.opacity = '0';
-      musicImg.style.transform = 'scale(0.98)';
-
-      setTimeout(() => {
-        musicImg.src = data.src;
-        musicImg.alt = data.title;
-        musicImg.style.opacity = '1';
-        musicImg.style.transform = 'scale(1)';
-
-        if (captionTitle) captionTitle.textContent = data.title;
-        if (captionDesc) captionDesc.textContent = data.desc;
-      }, 150);
+      const idx = keys.indexOf(ctrl.getAttribute('data-music-screen'));
+      if (idx >= 0) pager.goTo(idx);
     });
   });
+
+  if (prevBtn) prevBtn.addEventListener('click', () => pager.prev());
+  if (nextBtn) nextBtn.addEventListener('click', () => pager.next());
 }
 
 /* ---------------------------------------------------------
@@ -225,7 +722,7 @@ function getFocusableElements(container) {
     container.querySelectorAll(
       'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     )
-  ).filter(el => el.offsetParent !== null);
+  ).filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
 }
 
 function setupModalAccessibility(modal, closeBtn, onOpenFocus) {
@@ -238,12 +735,33 @@ function setupModalAccessibility(modal, closeBtn, onOpenFocus) {
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 
-    requestAnimationFrame(() => {
-      const target = onOpenFocus ? onOpenFocus() : closeBtn;
+    const focusModalTarget = () => {
+      if (!modal.classList.contains('active')) return;
+      const requested = onOpenFocus ? onOpenFocus() : closeBtn;
+      const target = (requested && typeof requested.focus === 'function' && requested.tabIndex >= 0)
+        ? requested
+        : (getFocusableElements(modal)[0] || closeBtn);
       if (target && typeof target.focus === 'function') {
+        void modal.offsetHeight;
         target.focus({ preventScroll: true });
       }
-    });
+    };
+
+    void modal.offsetHeight;
+    focusModalTarget();
+
+    if (!modal.contains(document.activeElement)) {
+      requestAnimationFrame(() => {
+        if (modal.classList.contains('active') && !modal.contains(document.activeElement)) {
+          focusModalTarget();
+        }
+      });
+      setTimeout(() => {
+        if (modal.classList.contains('active') && !modal.contains(document.activeElement)) {
+          focusModalTarget();
+        }
+      }, 30);
+    }
   }
 
   function closeModal() {
@@ -263,13 +781,14 @@ function setupModalAccessibility(modal, closeBtn, onOpenFocus) {
     if (e.target === modal) closeModal();
   });
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      closeModal();
+    }
+  });
+
   modal.addEventListener('keydown', (e) => {
     if (!modal.classList.contains('active')) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      closeModal();
-      return;
-    }
     if (e.key === 'Tab') {
       const focusables = getFocusableElements(modal);
       if (focusables.length === 0) return;
@@ -293,25 +812,59 @@ function setupModalAccessibility(modal, closeBtn, onOpenFocus) {
    --------------------------------------------------------- */
 function initLightbox() {
   const modal = document.getElementById('lightbox-modal');
+  const stageEl = document.getElementById('lightbox-stage');
   const modalImg = document.getElementById('lightbox-img');
   const modalCaption = document.getElementById('lightbox-caption');
   const closeBtn = document.getElementById('lightbox-close');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
   const zoomTriggers = document.querySelectorAll('.zoom-trigger');
 
-  if (!modal || !modalImg) return;
+  if (!modal || !modalImg || !stageEl) return;
 
   const { openModal } = setupModalAccessibility(modal, closeBtn);
 
+  const heroKeys = Array.from(document.querySelectorAll('.device-tabs-nav .device-tab-btn[data-screen]'))
+    .map(b => b.getAttribute('data-screen')).filter(Boolean);
+  const musicKeys = ['musicPlayer', 'musicLyrics', 'musicSoundFx'];
+
+  const lightboxPager = createSwipeShowcase({
+    stageEl,
+    imgEl: modalImg,
+    keys: heroKeys.length ? heroKeys : Object.keys(SCREEN_DATA),
+    captionTitle: modalCaption,
+    usePeek: false
+  });
+
+  if (prevBtn && lightboxPager) prevBtn.addEventListener('click', () => lightboxPager.prev());
+  if (nextBtn && lightboxPager) nextBtn.addEventListener('click', () => lightboxPager.next());
+
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('active') || !lightboxPager) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      lightboxPager.prev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      lightboxPager.next();
+    }
+  });
+
   zoomTriggers.forEach(trigger => {
     trigger.addEventListener('click', (e) => {
-      const group = trigger.getAttribute('data-lightbox-group');
-      const key = group === 'music' ? currentMusicKey : currentScreenKey;
-      const data = SCREEN_DATA[key];
-      if (!data) return;
+      if (Number(trigger.dataset.suppressClickUntil || 0) > Date.now()) {
+        e.preventDefault();
+        return;
+      }
 
-      modalImg.src = data.src;
-      modalImg.alt = data.title;
-      if (modalCaption) modalCaption.textContent = data.title;
+      const group = trigger.getAttribute('data-lightbox-group');
+      const isMusic = group === 'music';
+      const activeKey = isMusic ? currentMusicKey : currentScreenKey;
+      const keys = isMusic ? musicKeys : (heroKeys.length ? heroKeys : Object.keys(SCREEN_DATA));
+
+      if (lightboxPager) {
+        lightboxPager.setKeys(keys, activeKey);
+      }
 
       openModal(e);
     });
@@ -439,6 +992,10 @@ function initPlayground() {
         });
         card.classList.add('selected');
         card.setAttribute('aria-checked', 'true');
+        runMotion(card, [
+          { transform: 'scale(0.975)' },
+          { transform: 'scale(1)' }
+        ], { duration: 160, easing: MOTION_EASE_OUT });
       });
 
       card.addEventListener('keydown', (e) => {
@@ -449,11 +1006,22 @@ function initPlayground() {
       });
 
       formatsGrid.appendChild(card);
+
+      if (shouldScroll) {
+        runMotion(card, [
+          { opacity: 0, transform: 'translateY(8px) scale(0.97)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 220, delay: Math.min(idx * 45, 180), fill: 'backwards', easing: MOTION_EASE_OUT });
+      }
     });
 
     resultBox.classList.add('active');
     if (shouldScroll) {
-      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      runMotion(resultBox, [
+        { opacity: 0, transform: 'translateY(8px) scale(0.985)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], { duration: 210, easing: MOTION_EASE_OUT });
+      resultBox.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
     }
   }
 
@@ -548,18 +1116,31 @@ function initCopyButtons() {
   const copyButtons = document.querySelectorAll('.copy-btn');
 
   copyButtons.forEach(btn => {
+    const defaultHtml = btn.innerHTML;
+    let resetTimer = null;
+
     btn.addEventListener('click', () => {
       const textToCopy = btn.getAttribute('data-copy');
       if (!textToCopy) return;
 
       navigator.clipboard.writeText(textToCopy).then(() => {
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<span>&check; Copied</span>';
+        if (resetTimer) clearTimeout(resetTimer);
+        btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Copied</span>';
         btn.classList.add('copied');
 
-        setTimeout(() => {
-          btn.innerHTML = originalText;
+        const labelEl = btn.firstElementChild;
+        runMotion(labelEl, [
+          { opacity: 0, transform: 'translateY(5px) scale(0.9)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 180, easing: MOTION_EASE_OUT });
+
+        resetTimer = setTimeout(() => {
+          btn.innerHTML = defaultHtml;
           btn.classList.remove('copied');
+          runMotion(btn.firstElementChild || btn, [
+            { opacity: 0, transform: 'translateY(-4px) scale(0.94)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' }
+          ], { duration: 160, easing: MOTION_EASE_OUT });
         }, 2000);
       }).catch(err => {
         console.error('Copy failed: ', err);
@@ -579,7 +1160,11 @@ function initDownloadModal() {
 
   if (!modal) return;
 
-  const { openModal } = setupModalAccessibility(modal, closeBtn, () => modal.querySelector('.download-option-item') || closeBtn);
+  const { openModal } = setupModalAccessibility(
+    modal,
+    closeBtn,
+    () => modal.querySelector('.download-option-item') || closeBtn
+  );
   triggers.forEach(t => t.addEventListener('click', openModal));
 }
 
@@ -826,4 +1411,68 @@ function initGitHubReleaseSync() {
       // Ignore storage quota errors in private browsing
     }
   });
+}
+
+/* ---------------------------------------------------------
+   10. UI-Skills Motion System (Compositor-Only, Offscreen-Safe)
+   --------------------------------------------------------- */
+function initMotionSystem() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroBadge = document.querySelector('.hero-badge');
+
+  // Pause hero badge pulse ring cleanly whenever offscreen (fixing-motion-performance)
+  if (heroBadge && 'IntersectionObserver' in window && !prefersReduced) {
+    const pulseObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        heroBadge.classList.toggle('is-offscreen', !entry.isIntersecting);
+      }
+    }, { threshold: 0.01 });
+    pulseObserver.observe(heroBadge);
+  }
+
+  if (prefersReduced || !('IntersectionObserver' in window)) return;
+
+  document.documentElement.classList.add('motion-ready');
+
+  // Group selectors so sibling cards stagger subtly (0ms, 45ms, 90ms... capped at 180ms)
+  const revealGroups = [
+    '.section-header',
+    '.music-feature-card',
+    '.music-device-stage',
+    '.playground-card',
+    '.feature-card',
+    '.tools-split-grid li',
+    '.code-window',
+    '.table-responsive',
+    '.download-card',
+    '.faq-item'
+  ];
+
+  const allTargets = [];
+  const parentCounts = new WeakMap();
+  revealGroups.forEach(selector => {
+    const els = document.querySelectorAll(selector);
+    els.forEach(el => {
+      const parent = el.parentElement || document.body;
+      const idx = parentCounts.get(parent) || 0;
+      parentCounts.set(parent, idx + 1);
+      el.classList.add('reveal-item');
+      const delayMs = Math.min(idx * 45, 180);
+      el.style.setProperty('--reveal-delay', `${delayMs}ms`);
+      allTargets.push(el);
+    });
+  });
+
+  const revealObserver = new IntersectionObserver((entries, obs) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-visible');
+      obs.unobserve(entry.target);
+    }
+  }, {
+    threshold: 0.08,
+    rootMargin: '0px 0px -20px 0px'
+  });
+
+  allTargets.forEach(el => revealObserver.observe(el));
 }
