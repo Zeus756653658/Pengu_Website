@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initCopyButtons();
   initDownloadModal();
+  initGitHubReleaseSync();
 });
 
 /* ---------------------------------------------------------
@@ -505,4 +506,249 @@ function initDownloadModal() {
 
   const { openModal } = setupModalAccessibility(modal, closeBtn, () => modal.querySelector('.download-option-item') || closeBtn);
   triggers.forEach(t => t.addEventListener('click', openModal));
+}
+
+/* ---------------------------------------------------------
+   9. GitHub Release Auto-Sync Engine (Links, Sizes & Version)
+   --------------------------------------------------------- */
+const PENGU_RELEASE_CONFIG = {
+  owner: 'Zeus756653658',
+  repo: 'Pengu',
+  cacheKey: 'pengu-github-release-cache-v1',
+  cacheTtlMs: 5 * 60 * 1000, // 5 minutes cache prevents hitting GitHub API limits
+  fetchTimeoutMs: 6000
+};
+
+function formatApkSizeMB(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function classifyApkArch(filename) {
+  const name = String(filename || '').toLowerCase();
+  if (!name.endsWith('.apk')) return null;
+  if (name.includes('arm64')) return 'arm64';
+  if (name.includes('armeabi') || name.includes('armv7')) return 'armv7';
+  if (name.includes('x86_64') || name.includes('amd64')) return 'x86_64';
+  if (name.includes('x86')) return 'x86';
+  if (name.includes('universal')) return 'universal';
+  return 'other';
+}
+
+function normalizeReleasePayload(raw) {
+  if (!raw || !Array.isArray(raw.assets)) return null;
+  const apkAssets = raw.assets
+    .filter(a => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk') && a.browser_download_url)
+    .map(a => ({
+      name: a.name,
+      size: Number(a.size) || 0,
+      sizeText: formatApkSizeMB(Number(a.size)),
+      url: a.browser_download_url,
+      arch: classifyApkArch(a.name)
+    }));
+
+  if (apkAssets.length === 0) return null;
+
+  const rawTag = String(raw.tag_name || '').trim();
+  const cleanVersion = rawTag.replace(/^v/i, '') || '1.2.0';
+  return {
+    version: cleanVersion,
+    vVersion: `v${cleanVersion}`,
+    releaseUrl: raw.html_url || `https://github.com/${PENGU_RELEASE_CONFIG.owner}/${PENGU_RELEASE_CONFIG.repo}/releases`,
+    assets: apkAssets
+  };
+}
+
+function createDynamicApkRow(asset) {
+  const link = document.createElement('a');
+  link.href = asset.url;
+  link.className = 'download-option-item';
+  link.setAttribute('download', asset.name);
+  link.setAttribute('data-dynamic-apk', 'true');
+
+  const info = document.createElement('div');
+  info.className = 'download-option-info';
+
+  const header = document.createElement('div');
+  header.className = 'download-option-header';
+
+  const archName = document.createElement('span');
+  archName.className = 'download-arch-name';
+  archName.textContent = asset.name.replace(/\.apk$/i, '');
+
+  const badge = document.createElement('span');
+  badge.className = 'download-arch-badge';
+  badge.textContent = 'APK BUILD';
+
+  header.appendChild(archName);
+  header.appendChild(badge);
+
+  const desc = document.createElement('p');
+  desc.className = 'download-option-desc';
+  desc.textContent = `Direct GitHub release asset (${asset.name})`;
+
+  info.appendChild(header);
+  info.appendChild(desc);
+
+  const meta = document.createElement('div');
+  meta.className = 'download-option-meta';
+
+  const sizeTag = document.createElement('span');
+  sizeTag.className = 'download-size-tag tabular-nums';
+  sizeTag.textContent = asset.sizeText || 'APK';
+
+  const actionBtn = document.createElement('span');
+  actionBtn.className = 'download-action-btn';
+  actionBtn.innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    <span>Download</span>
+  `;
+
+  meta.appendChild(sizeTag);
+  meta.appendChild(actionBtn);
+  link.appendChild(info);
+  link.appendChild(meta);
+  return link;
+}
+
+function applyReleaseToDOM(release) {
+  if (!release || !release.assets || release.assets.length === 0) return;
+
+  const byArch = {};
+  const extraAssets = [];
+
+  for (const asset of release.assets) {
+    if (asset.arch && asset.arch !== 'other' && !byArch[asset.arch]) {
+      byArch[asset.arch] = asset;
+    } else if (asset.arch === 'other') {
+      extraAssets.push(asset);
+    }
+  }
+
+  // Fallback for primary universal button if universal APK is absent in future builds
+  const primaryAsset = byArch.universal || byArch.arm64 || release.assets[0];
+  if (primaryAsset && !byArch.universal) {
+    byArch.universal = primaryAsset;
+  }
+
+  // 1. Update all version labels
+  document.querySelectorAll('[data-release-version]').forEach(el => {
+    el.textContent = release.version;
+  });
+  document.querySelectorAll('[data-release-v-version]').forEach(el => {
+    el.textContent = release.vVersion;
+  });
+  document.querySelectorAll('[data-release-url]').forEach(el => {
+    el.setAttribute('href', release.releaseUrl);
+  });
+
+  // 2. Update all APK download links (Hero, Header, Drawer, Sticky Bar, Download Section & Modal)
+  const modalBody = document.getElementById('download-modal-body');
+  if (modalBody) {
+    modalBody.querySelectorAll('[data-dynamic-apk="true"]').forEach(el => el.remove());
+  }
+
+  document.querySelectorAll('a[data-apk-arch]').forEach(link => {
+    const arch = link.getAttribute('data-apk-arch');
+    const asset = byArch[arch];
+    const isModalRow = link.classList.contains('download-option-item');
+
+    if (asset) {
+      link.setAttribute('href', asset.url);
+      link.setAttribute('download', asset.name);
+      if (isModalRow) link.hidden = false;
+    } else if (isModalRow) {
+      link.hidden = true;
+    }
+  });
+
+  // Append any extra unlisted APK assets dynamically into modal body
+  if (modalBody && extraAssets.length > 0) {
+    for (const extra of extraAssets) {
+      modalBody.appendChild(createDynamicApkRow(extra));
+    }
+  }
+
+  // 3. Update all live APK size labels
+  document.querySelectorAll('[data-apk-size]').forEach(el => {
+    const arch = el.getAttribute('data-apk-size');
+    const asset = byArch[arch];
+    if (asset && asset.sizeText) {
+      el.textContent = asset.sizeText;
+    }
+  });
+
+  // 4. Sync JSON-LD softwareVersion metadata cleanly
+  const ldScript = document.querySelector('script[type="application/ld+json"]');
+  if (ldScript) {
+    try {
+      const ld = JSON.parse(ldScript.textContent);
+      ld.softwareVersion = release.version;
+      ldScript.textContent = JSON.stringify(ld, null, 2);
+    } catch (_) {
+      // Ignore invalid JSON-LD edits
+    }
+  }
+}
+
+async function fetchLatestGitHubRelease() {
+  const { owner, repo, fetchTimeoutMs } = PENGU_RELEASE_CONFIG;
+  const headers = { Accept: 'application/vnd.github+json' };
+  const endpoints = [
+    `https://api.github.com/repos/${owner}/${repo}/releases/latest`,
+    `https://api.github.com/repos/${owner}/${repo}/releases?per_page=1`
+  ];
+
+  for (const url of endpoints) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), fetchTimeoutMs);
+    try {
+      const res = await fetch(url, { headers, signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const json = await res.json();
+      const raw = Array.isArray(json) ? json[0] : json;
+      const normalized = normalizeReleasePayload(raw);
+      if (normalized) return normalized;
+    } catch (_) {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+function initGitHubReleaseSync() {
+  let cachedEntry = null;
+  try {
+    const rawCache = localStorage.getItem(PENGU_RELEASE_CONFIG.cacheKey);
+    if (rawCache) {
+      cachedEntry = JSON.parse(rawCache);
+    }
+  } catch (_) {
+    cachedEntry = null;
+  }
+
+  if (cachedEntry && cachedEntry.release) {
+    applyReleaseToDOM(cachedEntry.release);
+    if (Date.now() - (cachedEntry.fetchedAt || 0) < PENGU_RELEASE_CONFIG.cacheTtlMs) {
+      return;
+    }
+  }
+
+  fetchLatestGitHubRelease().then(liveRelease => {
+    if (!liveRelease) return;
+    applyReleaseToDOM(liveRelease);
+    try {
+      localStorage.setItem(
+        PENGU_RELEASE_CONFIG.cacheKey,
+        JSON.stringify({ fetchedAt: Date.now(), release: liveRelease })
+      );
+    } catch (_) {
+      // Ignore storage quota errors in private browsing
+    }
+  });
 }

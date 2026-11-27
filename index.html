@@ -60,7 +60,7 @@
     "name": "Pengu",
     "operatingSystem": "Android 8.0+",
     "applicationCategory": "MultimediaApplication",
-    "softwareVersion": "1.1.1",
+    "softwareVersion": "1.2.0",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -89,7 +89,7 @@
       <a href="#" class="brand-link" aria-label="Pengu Homepage">
         <img src="assets/icons/pengu-logo.svg" alt="Pengu mascot logo" class="brand-logo-img" width="36" height="36">
         <span>Pengu</span>
-        <span class="version-pill tabular-nums">v1.1.0</span>
+        <span class="version-pill tabular-nums" data-release-v-version>v1.2.0</span>
       </a>
 
       <!-- Desktop Navigation Links -->
@@ -136,9 +136,10 @@
         </a>
 
         <!-- Main Universal Download CTA (Desktop Only) -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-universal.apk"
            class="btn btn-primary btn-md desktop-only-btn"
-           download="Pengu-1.1.0-generic-universal.apk">
+           download="Pengu-1.2.0-generic-universal.apk"
+           data-apk-arch="universal">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
@@ -174,14 +175,14 @@
       <a href="#comparison" class="nav-link">Comparison</a>
       <a href="#faq" class="nav-link">FAQ</a>
       <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
-           class="btn btn-accent btn-md" download="Pengu-1.1.0-generic-universal.apk" style="width: 100%; justify-content: center;">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-universal.apk"
+           class="btn btn-accent btn-md" download="Pengu-1.2.0-generic-universal.apk" data-apk-arch="universal" style="width: 100%; justify-content: center;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span>Download APK (Universal)</span>
+          <span>Download APK (<span class="tabular-nums" data-apk-size="universal">138.2 MB</span>)</span>
         </a>
         <button class="btn btn-secondary btn-md download-modal-trigger" type="button" style="width: 100%; justify-content: center;">
           <span>More Downloads (4 Builds) ▾</span>
@@ -205,7 +206,7 @@
         <div class="hero-content">
           <div class="hero-badge">
             <span class="hero-badge-dot" aria-hidden="true"></span>
-            <span>v1.1.0 Released • 100% Free &amp; Libre Software</span>
+            <span><span class="tabular-nums" data-release-v-version>v1.2.0</span> Released &bull; 100% Free &amp; Libre Software</span>
           </div>
 
           <h1 id="hero-heading" class="hero-title">
@@ -221,9 +222,10 @@
             <!-- Side-by-side Button Pair (Universal Download + More Downloads Modal) -->
             <div class="hero-cta-pair">
               <!-- 1. Main Direct Universal Download Button -->
-              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-universal.apk"
                  class="btn btn-accent btn-lg btn-universal-download"
-                 download="Pengu-1.1.0-generic-universal.apk"
+                 download="Pengu-1.2.0-generic-universal.apk"
+                 data-apk-arch="universal"
                  aria-label="Direct Download Pengu Universal APK">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -233,6 +235,7 @@
                 </svg>
                 <span class="btn-text-full">Download APK (Universal)</span>
                 <span class="btn-text-mobile">Universal APK</span>
+                <span class="apk-size-pill tabular-nums" data-apk-size="universal">138.2 MB</span>
               </a>
 
               <!-- 2. More Downloads Button (Right beside it, triggers modal with 4 builds) -->
@@ -250,12 +253,19 @@
               </button>
             </div>
 
+            <!-- Live APK Size Meta Strip (auto-updated from GitHub Releases) -->
+            <div class="hero-apk-meta tabular-nums">
+              <span>Universal: <strong data-apk-size="universal">138.2 MB</strong></span>
+              <span aria-hidden="true">&bull;</span>
+              <span>ARM64: <strong data-apk-size="arm64">41.0 MB</strong></span>
+            </div>
+
             <!-- 3. GitHub Link -->
             <a href="https://github.com/Zeus756653658/Pengu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg btn-github-sub" aria-label="GitHub Repository">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
               </svg>
-              <span>GitHub (v1.1.0)</span>
+              <span>GitHub (<span class="tabular-nums" data-release-v-version>v1.2.0</span>)</span>
             </a>
           </div>
 
@@ -651,7 +661,7 @@
             <thead>
               <tr>
                 <th scope="col" style="min-width: 160px;">Feature</th>
-                <th scope="col" class="col-highlight" style="min-width: 170px;">🐧 Pengu (v1.1.0)</th>
+                <th scope="col" class="col-highlight" style="min-width: 170px;">🐧 Pengu (<span class="tabular-nums" data-release-v-version>v1.2.0</span>)</th>
                 <th scope="col" style="min-width: 120px;">Seal</th>
                 <th scope="col" style="min-width: 150px;">Generic Play Store Apps</th>
               </tr>
@@ -720,7 +730,7 @@
             </div>
           </div>
 
-          <h2 id="download-heading" class="section-title">Get Pengu v1.1.0</h2>
+          <h2 id="download-heading" class="section-title">Get Pengu <span class="tabular-nums" data-release-v-version>v1.2.0</span></h2>
           <p style="font-size: 16px; color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
             Free, open-source, and verified clean. Choose the APK build matching your phone architecture.
           </p>
@@ -728,7 +738,12 @@
           <div class="download-specs-grid">
             <div class="spec-chip">
               <span style="color: var(--text-muted);">Version:</span>
-              <strong class="tabular-nums">1.1.0</strong>
+              <strong class="tabular-nums" data-release-version>1.2.0</strong>
+            </div>
+            <div class="spec-chip">
+              <span style="color: var(--text-muted);">APK Size:</span>
+              <strong class="tabular-nums" data-apk-size="universal">138.2 MB</strong>
+              <span style="color: var(--text-muted); font-size: 11px;">(ARM64 <span class="tabular-nums" data-apk-size="arm64">41.0 MB</span>)</span>
             </div>
             <div class="spec-chip">
               <span style="color: var(--text-muted);">Architectures:</span>
@@ -746,10 +761,10 @@
 
           <div class="hero-cta-container" style="align-items: center; justify-content: center;">
             <!-- Side-by-side Button Pair (Universal Download + More Downloads Modal) -->
-            <div class="hero-cta-pair" style="max-width: 480px;">
+            <div class="hero-cta-pair" style="max-width: 520px;">
               <!-- 1. Main Direct Universal Download Button -->
-              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
-                 class="btn btn-accent btn-lg btn-universal-download" download="Pengu-1.1.0-generic-universal.apk">
+              <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-universal.apk"
+                 class="btn btn-accent btn-lg btn-universal-download" download="Pengu-1.2.0-generic-universal.apk" data-apk-arch="universal">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -758,6 +773,7 @@
                 </svg>
                 <span class="btn-text-full">Download APK (Universal)</span>
                 <span class="btn-text-mobile">Universal APK</span>
+                <span class="apk-size-pill tabular-nums" data-apk-size="universal">138.2 MB</span>
               </a>
 
               <!-- 2. More Downloads Button (Right beside it, triggers modal with 4 builds) -->
@@ -780,7 +796,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
               </svg>
-              <span>GitHub Repository (v1.1.0)</span>
+              <span>GitHub Repository (<span class="tabular-nums" data-release-v-version>v1.2.0</span>)</span>
             </a>
           </div>
 
@@ -945,7 +961,7 @@
           &copy; 2026 Dev Rayan. Licensed under MIT / Libre Software guidelines. Built with UI-Skills.
         </div>
         <div style="display: flex; gap: 16px;">
-          <span>v1.1.0</span>
+          <span class="tabular-nums" data-release-v-version>v1.2.0</span>
           <span>Android 8.0+</span>
           <span>No Ads</span>
         </div>
@@ -981,7 +997,7 @@
           <img src="assets/icons/pengu-logo.svg" alt="Pengu Mascot" class="download-modal-icon" width="44" height="44">
           <div>
             <h3 id="download-modal-title" class="download-modal-title">More Download Options</h3>
-            <p class="download-modal-subtitle">Choose your device architecture &bull; v<span class="tabular-nums">1.1.0</span></p>
+            <p class="download-modal-subtitle">Choose your device architecture &bull; <span class="tabular-nums" data-release-v-version>v1.2.0</span></p>
           </div>
         </div>
         <button id="download-modal-close" class="download-modal-close-btn" aria-label="Close download options modal" type="button">
@@ -992,9 +1008,9 @@
         </button>
       </div>
 
-      <div class="download-modal-body">
+      <div class="download-modal-body" id="download-modal-body">
         <!-- 1. ARM64-v8a (RECOMMENDED) -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-arm64-v8a.apk" class="download-option-item recommended" download="Pengu-1.1.0-generic-arm64-v8a.apk">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-arm64-v8a.apk" class="download-option-item recommended" download="Pengu-1.2.0-generic-arm64-v8a.apk" data-apk-arch="arm64">
           <div class="download-option-info">
             <div class="download-option-header">
               <span class="download-arch-name">ARM64-v8a</span>
@@ -1003,7 +1019,7 @@
             <p class="download-option-desc">Best for modern phones (Samsung, Pixel, OnePlus, Xiaomi, Realme, Moto, Android 8-15)</p>
           </div>
           <div class="download-option-meta">
-            <span class="download-size-tag tabular-nums">40.9 MB</span>
+            <span class="download-size-tag tabular-nums" data-apk-size="arm64">41.0 MB</span>
             <span class="download-action-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1016,7 +1032,7 @@
         </a>
 
         <!-- 2. ARMeabi-v7a (32-bit) -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-armeabi-v7a.apk" class="download-option-item" download="Pengu-1.1.0-generic-armeabi-v7a.apk">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-armeabi-v7a.apk" class="download-option-item" download="Pengu-1.2.0-generic-armeabi-v7a.apk" data-apk-arch="armv7">
           <div class="download-option-info">
             <div class="download-option-header">
               <span class="download-arch-name">ARMeabi-v7a</span>
@@ -1025,7 +1041,7 @@
             <p class="download-option-desc">For older 32-bit Android devices and entry-level chipsets</p>
           </div>
           <div class="download-option-meta">
-            <span class="download-size-tag tabular-nums">38.5 MB</span>
+            <span class="download-size-tag tabular-nums" data-apk-size="armv7">38.7 MB</span>
             <span class="download-action-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1038,7 +1054,7 @@
         </a>
 
         <!-- 3. x86_64 -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-x86_64.apk" class="download-option-item" download="Pengu-1.1.0-generic-x86_64.apk">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-x86_64.apk" class="download-option-item" download="Pengu-1.2.0-generic-x86_64.apk" data-apk-arch="x86_64">
           <div class="download-option-info">
             <div class="download-option-header">
               <span class="download-arch-name">x86_64</span>
@@ -1047,7 +1063,7 @@
             <p class="download-option-desc">For 64-bit Android Emulators (Bluestacks, LDPlayer, Nox), ChromeOS, WSA</p>
           </div>
           <div class="download-option-meta">
-            <span class="download-size-tag tabular-nums">42.9 MB</span>
+            <span class="download-size-tag tabular-nums" data-apk-size="x86_64">43.1 MB</span>
             <span class="download-action-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1060,7 +1076,7 @@
         </a>
 
         <!-- 4. x86 -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-x86.apk" class="download-option-item" download="Pengu-1.1.0-generic-x86.apk">
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-x86.apk" class="download-option-item" download="Pengu-1.2.0-generic-x86.apk" data-apk-arch="x86">
           <div class="download-option-info">
             <div class="download-option-header">
               <span class="download-arch-name">x86</span>
@@ -1069,7 +1085,7 @@
             <p class="download-option-desc">For 32-bit x86 Android virtual machines and PC emulators</p>
           </div>
           <div class="download-option-meta">
-            <span class="download-size-tag tabular-nums">42.1 MB</span>
+            <span class="download-size-tag tabular-nums" data-apk-size="x86">42.2 MB</span>
             <span class="download-action-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1083,8 +1099,8 @@
       </div>
 
       <div class="download-modal-footer">
-        <span>Main Universal APK is on the primary button.</span>
-        <a href="https://github.com/Zeus756653658/Pengu/releases/tag/1.1.0" target="_blank" rel="noopener noreferrer">
+        <span>Universal APK (<strong class="tabular-nums" data-apk-size="universal">138.2 MB</strong>) on primary button.</span>
+        <a href="https://github.com/Zeus756653658/Pengu/releases/tag/1.2.0" target="_blank" rel="noopener noreferrer" data-release-url>
           <span>View Release on GitHub</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -1103,14 +1119,15 @@
         <img src="assets/icons/pengu-logo.svg" alt="Pengu Logo" width="30" height="30" class="mobile-sticky-logo">
         <div class="mobile-sticky-meta">
           <span class="mobile-sticky-name">Pengu</span>
-          <span class="mobile-sticky-ver tabular-nums">v1.1.0 • Free</span>
+          <span class="mobile-sticky-ver tabular-nums"><span data-release-v-version>v1.2.0</span> &bull; <span data-apk-size="universal">138.2 MB</span></span>
         </div>
       </div>
       <div class="mobile-sticky-actions">
         <!-- Main Universal Download -->
-        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.1.0/Pengu-1.1.0-generic-universal.apk"
+        <a href="https://github.com/Zeus756653658/Pengu/releases/download/1.2.0/Pengu-1.2.0-generic-universal.apk"
            class="btn btn-accent btn-sm mobile-sticky-dl"
-           download="Pengu-1.1.0-generic-universal.apk"
+           download="Pengu-1.2.0-generic-universal.apk"
+           data-apk-arch="universal"
            aria-label="Direct Download Universal APK">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>

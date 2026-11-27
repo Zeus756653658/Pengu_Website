@@ -630,12 +630,42 @@ img, svg {
   display: none;
 }
 
+.apk-size-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #FFFFFF;
+}
+
+.hero-apk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.hero-apk-meta strong {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
 @media (min-width: 869px) {
   .hero-cta-container {
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px 14px;
     width: auto;
   }
 
@@ -648,6 +678,16 @@ img, svg {
     width: auto;
     flex: 0 0 auto;
   }
+
+  .hero-apk-meta {
+    order: 3;
+    flex-basis: 100%;
+    margin-top: 2px;
+  }
+
+  #download .hero-apk-meta {
+    justify-content: center;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -657,11 +697,15 @@ img, svg {
   .hero-cta-pair {
     justify-content: center;
   }
+  .hero-apk-meta {
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {
   .btn-text-full,
-  .btn-icon-desktop {
+  .btn-icon-desktop,
+  .btn-universal-download .apk-size-pill {
     display: none;
   }
   .btn-text-mobile {
