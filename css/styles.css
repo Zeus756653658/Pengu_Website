@@ -356,6 +356,7 @@ img, svg {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
 }
 
 .version-pill {
@@ -1844,6 +1845,7 @@ img, svg {
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
 }
 
@@ -2733,6 +2735,7 @@ body {
 
   .mobile-sticky-logo {
     border-radius: var(--radius-xs);
+    border: 1px solid var(--border-subtle);
     flex-shrink: 0;
   }
 
