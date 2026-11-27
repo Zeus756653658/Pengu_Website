@@ -68,8 +68,8 @@ function initTheme() {
 const SCREEN_DATA = {
   home: {
     src: 'assets/screenshots/home.jpg',
-    title: 'Home Screen — Fast Paste & Format Cards',
-    desc: 'Instant video link detection with dedicated shortcuts for MP4, 320kbps MP3, In-app Browser, and FFmpeg tools.'
+    title: 'Home Screen — Ready Status & Echo Music',
+    desc: 'Instant video link bar, MP4/320kbps MP3 cards, FFmpeg Trimmer, Browser sniffer, and Echo Music Player & Dynamic Island launcher.'
   },
   musicPlayer: {
     src: 'assets/screenshots/music-player.jpg',
@@ -86,6 +86,21 @@ const SCREEN_DATA = {
     title: 'Echo Sound FX & Player Studio',
     desc: 'Switch Player Look (Apple Music / Material You), Seekbar Style, hardware Android AudioFX EQ presets, and Bass Boost.'
   },
+  progress: {
+    src: 'assets/screenshots/progress.jpg',
+    title: 'Progress Queue & Terminal Access',
+    desc: 'Active/Completed download tabs, Idle/Ready status badge, session progress meter, and quick Terminal CLI shortcut.'
+  },
+  downloads: {
+    src: 'assets/screenshots/downloads-storage.jpg',
+    title: 'Downloads, Storage & Private Vault',
+    desc: 'Real-time storage bar (359.20 MB / 221.15 GB), category filters (All, Videos, MP3, Vault 🔒), and platform sorting.'
+  },
+  settingsHub: {
+    src: 'assets/screenshots/settings-hub.jpg',
+    title: 'Settings — Pengu Activity Hub & Private Vault',
+    desc: 'v1.2.0 Activity Hub (Saved Files, Library Size, Studio+ Edits), PIN/Fingerprint Private Vault, and System Dynamic Island.'
+  },
   format: {
     src: 'assets/screenshots/format-selection.jpg',
     title: 'Format Selection — 4K AV01 & Audio Streams',
@@ -95,16 +110,6 @@ const SCREEN_DATA = {
     src: 'assets/screenshots/recent-downloads.jpg',
     title: 'Active Download — Real-Time Speed & Progress',
     desc: 'Live circular progress meter, bandwidth indicator, pause/resume, and direct stream multiplexing.'
-  },
-  progress: {
-    src: 'assets/screenshots/progress.jpg',
-    title: 'Progress Queue & Terminal CLI',
-    desc: 'Live download tasks with queue manager and direct terminal access for custom yt-dlp parameters.'
-  },
-  downloads: {
-    src: 'assets/screenshots/downloads-storage.jpg',
-    title: 'Organized Library & Storage Analytics',
-    desc: 'Real-time disk storage gauge (e.g. 343 MB / 221 GB) and automatic categorization by YouTube, Instagram, and Facebook.'
   },
   menu: {
     src: 'assets/screenshots/menu-drawer.jpg',
