@@ -96,6 +96,7 @@
       <nav aria-label="Primary Navigation">
         <ul class="nav-links">
           <li><a href="#device-showcase" class="nav-link">App Preview</a></li>
+          <li><a href="#music-engine" class="nav-link">Music UI</a></li>
           <li><a href="#playground" class="nav-link">Live Simulator</a></li>
           <li><a href="#features" class="nav-link">Features</a></li>
           <li><a href="#specs" class="nav-link">Tech Specs</a></li>
@@ -169,6 +170,7 @@
     <!-- Mobile Nav Drawer -->
     <div id="mobile-nav-drawer" class="mobile-nav-drawer" role="region" aria-label="Mobile Navigation">
       <a href="#device-showcase" class="nav-link">App Preview</a>
+      <a href="#music-engine" class="nav-link">Music UI &amp; AudioFX</a>
       <a href="#playground" class="nav-link">Live Simulator</a>
       <a href="#features" class="nav-link">Features</a>
       <a href="#specs" class="nav-link">Tech Specs</a>
@@ -335,6 +337,12 @@
           <div class="device-tabs-nav" role="tablist" aria-label="App Screen Views">
             <button class="device-tab-btn active" data-screen="home" role="tab" aria-selected="true" type="button">🏠
               Home</button>
+            <button class="device-tab-btn" data-screen="musicPlayer" role="tab" aria-selected="false" type="button">🎵
+              Music UI</button>
+            <button class="device-tab-btn" data-screen="musicLyrics" role="tab" aria-selected="false" type="button">📝
+              Lyrics</button>
+            <button class="device-tab-btn" data-screen="musicSoundFx" role="tab" aria-selected="false" type="button">🎚️
+              Sound FX</button>
             <button class="device-tab-btn" data-screen="format" role="tab" aria-selected="false" type="button">🎛️ 4K
               Formats</button>
             <button class="device-tab-btn" data-screen="downloading" role="tab" aria-selected="false" type="button">⚡
@@ -444,6 +452,107 @@
                   <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
                 <span>Download in Pengu App</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3B. Built-In Music Player & Echo Sound FX Engine Showcase
+         ========================================================================= -->
+    <section class="section" id="music-engine" aria-labelledby="music-engine-heading"
+      style="border-bottom: 1px solid var(--border-subtle);">
+      <div class="container-7xl">
+        <div class="section-header">
+          <span class="section-tag">New Engine &amp; Music UI</span>
+          <h2 id="music-engine-heading" class="section-title">Built-In Music Player &amp; Echo Sound FX</h2>
+          <p class="section-subtitle">Play downloaded tracks immediately with Material You &amp; Apple Music styles, real-time LRCLIB synced lyrics, and a hardware Android AudioFX equalizer.</p>
+        </div>
+
+        <div class="music-showcase-grid">
+          <!-- Left: Interactive Engine Feature Selector Cards -->
+          <div class="music-cards-column" role="tablist" aria-label="Music Engine Screens">
+            <button class="music-feature-card active" data-music-screen="musicPlayer" role="tab" aria-selected="true" type="button">
+              <div class="music-card-top">
+                <span class="music-card-badge">01 &bull; PLAYER UI</span>
+                <span class="music-card-codec tabular-nums">OPUS &bull; 139 kbps</span>
+              </div>
+              <h3 class="music-card-title">Squiggly Wave Player &amp; Smart Controls</h3>
+              <p class="music-card-desc">Adaptive cover glow backdrop with animated squiggly wave seekbar, 1.0x speed adjuster, A-B Loop markers, and quick Sleep timer.</p>
+              <div class="music-card-pills">
+                <span>Squiggly Wave</span>
+                <span>A-B Loop</span>
+                <span>1.0x Speed</span>
+              </div>
+            </button>
+
+            <button class="music-feature-card" data-music-screen="musicLyrics" role="tab" aria-selected="false" type="button">
+              <div class="music-card-top">
+                <span class="music-card-badge">02 &bull; LYRICS ENGINE</span>
+                <span class="music-card-codec">LRCLIB SYNC</span>
+              </div>
+              <h3 class="music-card-title">Real-Time LRCLIB Synced Lyrics</h3>
+              <p class="music-card-desc">Full-screen time-synced lyrics view with highlighted active stanza, smooth scroll tracking, and a persistent mini wave bar at the bottom.</p>
+              <div class="music-card-pills">
+                <span>LRCLIB Integration</span>
+                <span>Live Highlight</span>
+                <span>Mini Player Bar</span>
+              </div>
+            </button>
+
+            <button class="music-feature-card" data-music-screen="musicSoundFx" role="tab" aria-selected="false" type="button">
+              <div class="music-card-top">
+                <span class="music-card-badge">03 &bull; ECHO SOUND FX</span>
+                <span class="music-card-codec">ANDROID AUDIOFX</span>
+              </div>
+              <h3 class="music-card-title">Echo Sound FX &amp; Player Studio</h3>
+              <p class="music-card-desc">Switch between Apple Music and Material You player looks, customize seekbar style, tune hardware EQ presets (Flat, Bass+, Pop, Rock, Vocal), and boost bass.</p>
+              <div class="music-card-pills">
+                <span>Apple Music / Material You</span>
+                <span>5-Band EQ Presets</span>
+                <span>Bass Boost &amp; Timer</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Right: Dedicated Music UI Phone Mockup -->
+          <div class="music-device-stage">
+            <!-- Mobile Quick Switcher Strip (Visible on Mobile/Tablet) -->
+            <div class="music-mobile-tabs" role="tablist" aria-label="Quick Music Screen Switcher">
+              <button class="device-tab-btn active" data-music-screen="musicPlayer" role="tab" aria-selected="true" type="button">🎵 Player</button>
+              <button class="device-tab-btn" data-music-screen="musicLyrics" role="tab" aria-selected="false" type="button">📝 Lyrics</button>
+              <button class="device-tab-btn" data-music-screen="musicSoundFx" role="tab" aria-selected="false" type="button">🎚️ Sound FX</button>
+            </div>
+
+            <div class="device-frame music-device-frame" role="region" aria-label="Music UI Screenshot Frame">
+              <div class="device-button-volume-up" aria-hidden="true"></div>
+              <div class="device-button-volume-down" aria-hidden="true"></div>
+              <div class="device-button-power" aria-hidden="true"></div>
+
+              <div class="device-screen zoom-trigger" data-lightbox-group="music" title="Click to inspect full-resolution Music UI screenshot">
+                <div class="device-island" aria-hidden="true">
+                  <div class="island-camera"></div>
+                </div>
+                <img id="music-screen-img" src="assets/screenshots/music-player.jpg"
+                  alt="Pengu Music Player UI with Squiggly Wave seekbar and A-B Loop" class="device-screen-img" width="310" height="660">
+                <div class="device-reflection" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="music-caption-box">
+              <div id="music-caption-title" class="music-caption-title">Music Player — Squiggly Wave &amp; Material You</div>
+              <div id="music-caption-desc" class="music-caption-desc">OPUS • 139 kbps playback badge, animated wave scrubber, 1.0x speed, A-B Loop, and Sleep timer.</div>
+              <button class="device-zoom-pill zoom-trigger" data-lightbox-group="music" type="button" aria-label="Open Music UI screenshot in full-screen lightbox">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>Click to inspect full-size Music UI</span>
               </button>
             </div>
           </div>
@@ -678,6 +787,12 @@
                 <td class="col-highlight"><span class="check-icon">&check; Built-in Trimmer</span></td>
                 <td><span class="cross-icon">&cross; Basic</span></td>
                 <td><span class="cross-icon">&cross; Paywalled</span></td>
+              </tr>
+              <tr>
+                <td><strong>Built-in Music Player &amp; Echo AudioFX</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; LRCLIB Lyrics, EQ &amp; Bass Boost</span></td>
+                <td><span class="cross-icon">&cross; None</span></td>
+                <td><span class="cross-icon">&cross; Separate Ad-laden Player</span></td>
               </tr>
               <tr>
                 <td><strong>Built-in In-App Browser</strong></td>

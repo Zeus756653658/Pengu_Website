@@ -6,6 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initDeviceShowcase();
+  initMusicShowcase();
   initLightbox();
   initPlayground();
   initFaqAccordion();
@@ -70,6 +71,21 @@ const SCREEN_DATA = {
     title: 'Home Screen — Fast Paste & Format Cards',
     desc: 'Instant video link detection with dedicated shortcuts for MP4, 320kbps MP3, In-app Browser, and FFmpeg tools.'
   },
+  musicPlayer: {
+    src: 'assets/screenshots/music-player.jpg',
+    title: 'Music Player — Squiggly Wave & Material You',
+    desc: 'OPUS • 139 kbps stream badge, animated squiggly wave seekbar, 1.0x speed, A-B Loop, and Sleep timer.'
+  },
+  musicLyrics: {
+    src: 'assets/screenshots/music-lyrics.jpg',
+    title: 'Synced Lyrics — Real-Time LRCLIB Engine',
+    desc: 'Time-synced scrolling lyrics powered by LRCLIB with ambient artwork backdrop and bottom wave controller.'
+  },
+  musicSoundFx: {
+    src: 'assets/screenshots/music-soundfx.jpg',
+    title: 'Echo Sound FX & Player Studio',
+    desc: 'Switch Player Look (Apple Music / Material You), Seekbar Style, hardware Android AudioFX EQ presets, and Bass Boost.'
+  },
   format: {
     src: 'assets/screenshots/format-selection.jpg',
     title: 'Format Selection — 4K AV01 & Audio Streams',
@@ -103,10 +119,11 @@ const SCREEN_DATA = {
 };
 
 let currentScreenKey = 'home';
+let currentMusicKey = 'musicPlayer';
 
 function initDeviceShowcase() {
   const screenImg = document.getElementById('device-screen-img');
-  const tabButtons = document.querySelectorAll('.device-tab-btn');
+  const tabButtons = document.querySelectorAll('.device-tabs-nav .device-tab-btn[data-screen]');
   const captionTitle = document.getElementById('device-caption-title');
   const captionDesc = document.getElementById('device-caption-desc');
 
@@ -117,8 +134,12 @@ function initDeviceShowcase() {
       const targetScreen = btn.getAttribute('data-screen');
       if (!targetScreen || targetScreen === currentScreenKey) return;
 
-      tabButtons.forEach(b => b.classList.remove('active'));
+      tabButtons.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
 
       // Auto-center the active tab in the horizontally scrollable bar on mobile
       btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -147,6 +168,48 @@ function initDeviceShowcase() {
       if (captionDesc) captionDesc.textContent = data.desc;
     }, 150);
   }
+}
+
+/* ---------------------------------------------------------
+   2B. Music UI & Echo Sound FX Section Switcher
+   --------------------------------------------------------- */
+function initMusicShowcase() {
+  const musicImg = document.getElementById('music-screen-img');
+  const controls = document.querySelectorAll('[data-music-screen]');
+  const captionTitle = document.getElementById('music-caption-title');
+  const captionDesc = document.getElementById('music-caption-desc');
+
+  if (!musicImg || controls.length === 0) return;
+
+  controls.forEach(ctrl => {
+    ctrl.addEventListener('click', () => {
+      const targetKey = ctrl.getAttribute('data-music-screen');
+      if (!targetKey || targetKey === currentMusicKey) return;
+      const data = SCREEN_DATA[targetKey];
+      if (!data) return;
+
+      currentMusicKey = targetKey;
+
+      controls.forEach(item => {
+        const isMatch = item.getAttribute('data-music-screen') === targetKey;
+        item.classList.toggle('active', isMatch);
+        item.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+
+      musicImg.style.opacity = '0';
+      musicImg.style.transform = 'scale(0.98)';
+
+      setTimeout(() => {
+        musicImg.src = data.src;
+        musicImg.alt = data.title;
+        musicImg.style.opacity = '1';
+        musicImg.style.transform = 'scale(1)';
+
+        if (captionTitle) captionTitle.textContent = data.title;
+        if (captionDesc) captionDesc.textContent = data.desc;
+      }, 150);
+    });
+  });
 }
 
 /* ---------------------------------------------------------
@@ -236,7 +299,9 @@ function initLightbox() {
 
   zoomTriggers.forEach(trigger => {
     trigger.addEventListener('click', (e) => {
-      const data = SCREEN_DATA[currentScreenKey];
+      const group = trigger.getAttribute('data-lightbox-group');
+      const key = group === 'music' ? currentMusicKey : currentScreenKey;
+      const data = SCREEN_DATA[key];
       if (!data) return;
 
       modalImg.src = data.src;
@@ -341,7 +406,7 @@ function initPlayground() {
     }, 400);
   });
 
-  function renderParsedMedia(item) {
+  function renderParsedMedia(item, shouldScroll = true) {
     if (!thumbEl || !titleEl || !authorEl || !formatsGrid) return;
 
     titleEl.textContent = item.title;
@@ -382,8 +447,13 @@ function initPlayground() {
     });
 
     resultBox.classList.add('active');
-    resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (shouldScroll) {
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
+
+  // Render default sample cards immediately on initial load
+  renderParsedMedia(SAMPLE_MEDIA.yt, false);
 }
 
 /* ---------------------------------------------------------

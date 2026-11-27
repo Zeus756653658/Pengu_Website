@@ -372,14 +372,15 @@ img, svg {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: clamp(14px, 1.5vw, 20px);
   list-style: none;
 }
 
 .nav-link {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-secondary);
+  white-space: nowrap;
   transition: color var(--transition-fast);
 }
 
@@ -415,7 +416,7 @@ img, svg {
   display: none;
 }
 
-@media (max-width: 868px) {
+@media (max-width: 1024px) {
   .nav-links {
     display: none;
   }
@@ -1239,6 +1240,178 @@ img, svg {
   color: var(--text-muted);
   margin-top: 16px;
   align-self: flex-start;
+}
+
+/* ---------------------------------------------------------
+   9B. Built-In Music Player & Echo Sound FX Showcase
+   --------------------------------------------------------- */
+.music-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+}
+
+.music-cards-column,
+.music-device-stage {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.music-cards-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.music-feature-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-2xs);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.music-feature-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface-subtle);
+  transform: translateY(-1px);
+}
+
+.music-feature-card.active {
+  border-color: var(--accent-primary);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, var(--bg-surface) 100%);
+  box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.25);
+}
+
+.music-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.music-card-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-accent);
+  letter-spacing: 0.04em;
+}
+
+.music-card-codec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.music-card-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.music-card-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.music-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.music-card-pills span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.music-feature-card.active .music-card-pills span {
+  background-color: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.28);
+  color: var(--text-accent);
+}
+
+.music-device-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.music-mobile-tabs {
+  display: none;
+}
+
+.music-caption-box {
+  margin-top: 16px;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.music-caption-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.music-caption-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .music-showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .music-device-stage {
+    order: -1;
+    background: linear-gradient(180deg, var(--bg-surface-subtle) 0%, transparent 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-2xl);
+    padding: 20px 12px;
+  }
+
+  .music-mobile-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    max-width: 100%;
+  }
+
+  .music-feature-card {
+    padding: 16px 18px;
+  }
 }
 
 /* ---------------------------------------------------------
