@@ -1174,8 +1174,9 @@ function initDownloadModal() {
 const PENGU_RELEASE_CONFIG = {
   owner: 'Zeus756653658',
   repo: 'Pengu',
-  cacheKey: 'pengu-github-release-cache-v1',
-  cacheTtlMs: 5 * 60 * 1000, // 5 minutes cache prevents hitting GitHub API limits
+  cacheKey: 'pengu-github-release-cache-v2',
+  fallbackVersion: '1.3.4-beta.7',
+  rateLimitCooldownMs: 90 * 1000,
   fetchTimeoutMs: 6000
 };
 
@@ -1195,8 +1196,40 @@ function classifyApkArch(filename) {
   return 'other';
 }
 
+/** Compare release version strings such as "1.3.4-beta.7" vs "1.3.4" or "1.2.0". */
+function compareReleaseVersions(a, b) {
+  const parse = (ver) => {
+    const clean = String(ver || '').trim().replace(/^v/i, '');
+    const [core, pre = ''] = clean.split('-', 2);
+    return {
+      nums: core.split('.').map(n => parseInt(n, 10) || 0),
+      pre: pre ? pre.split('.').map(p => (/^\d+$/.test(p) ? parseInt(p, 10) : p.toLowerCase())) : []
+    };
+  };
+  const va = parse(a);
+  const vb = parse(b);
+  const len = Math.max(va.nums.length, vb.nums.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (va.nums[i] || 0) - (vb.nums[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  if (va.pre.length === 0 && vb.pre.length > 0) return 1;
+  if (va.pre.length > 0 && vb.pre.length === 0) return -1;
+  const plen = Math.max(va.pre.length, vb.pre.length);
+  for (let i = 0; i < plen; i++) {
+    const pa = va.pre[i];
+    const pb = vb.pre[i];
+    if (pa === undefined) return -1;
+    if (pb === undefined) return 1;
+    if (pa === pb) continue;
+    if (typeof pa === 'number' && typeof pb === 'number') return pa - pb;
+    return String(pa).localeCompare(String(pb));
+  }
+  return 0;
+}
+
 function normalizeReleasePayload(raw) {
-  if (!raw || !Array.isArray(raw.assets)) return null;
+  if (!raw || raw.draft || !Array.isArray(raw.assets)) return null;
   const apkAssets = raw.assets
     .filter(a => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk') && a.browser_download_url)
     .map(a => ({
@@ -1210,13 +1243,30 @@ function normalizeReleasePayload(raw) {
   if (apkAssets.length === 0) return null;
 
   const rawTag = String(raw.tag_name || '').trim();
-  const cleanVersion = rawTag.replace(/^v/i, '') || '1.2.0';
+  const cleanVersion = rawTag.replace(/^v/i, '') || PENGU_RELEASE_CONFIG.fallbackVersion;
   return {
     version: cleanVersion,
     vVersion: `v${cleanVersion}`,
+    publishedAt: raw.published_at || raw.created_at || '',
     releaseUrl: raw.html_url || `https://github.com/${PENGU_RELEASE_CONFIG.owner}/${PENGU_RELEASE_CONFIG.repo}/releases`,
     assets: apkAssets
   };
+}
+
+/** Pick newest published non-draft release containing APK assets (including beta/pre-releases). */
+function pickNewestRelease(payload) {
+  const candidates = (Array.isArray(payload) ? payload : [payload])
+    .map(normalizeReleasePayload)
+    .filter(Boolean);
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    const ta = Date.parse(a.publishedAt) || 0;
+    const tb = Date.parse(b.publishedAt) || 0;
+    if (tb !== ta) return tb - ta;
+    return compareReleaseVersions(b.version, a.version);
+  });
+  return candidates[0];
 }
 
 function createDynamicApkRow(asset) {
@@ -1355,35 +1405,55 @@ function applyReleaseToDOM(release) {
   }
 }
 
-async function fetchLatestGitHubRelease() {
+async function fetchLatestGitHubRelease(cachedEntry) {
   const { owner, repo, fetchTimeoutMs } = PENGU_RELEASE_CONFIG;
-  const headers = { Accept: 'application/vnd.github+json' };
+  // Query /releases?per_page=5 first so newer beta/pre-releases are never shadowed by /releases/latest
   const endpoints = [
-    `https://api.github.com/repos/${owner}/${repo}/releases/latest`,
-    `https://api.github.com/repos/${owner}/${repo}/releases?per_page=1`
+    `https://api.github.com/repos/${owner}/${repo}/releases?per_page=5`,
+    `https://api.github.com/repos/${owner}/${repo}/releases/latest`
   ];
 
-  for (const url of endpoints) {
+  for (let i = 0; i < endpoints.length; i++) {
+    const url = endpoints[i];
+    const headers = { Accept: 'application/vnd.github+json' };
+    // Conditional ETag requests returning 304 consume zero GitHub API rate-limit quota
+    if (i === 0 && cachedEntry?.etag && cachedEntry?.release) {
+      headers['If-None-Match'] = cachedEntry.etag;
+    }
+
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), fetchTimeoutMs);
     try {
-      const res = await fetch(url, { headers, signal: controller.signal });
+      const res = await fetch(url, { headers, signal: controller.signal, cache: 'no-cache' });
       clearTimeout(timer);
+
+      if (res.status === 304 && cachedEntry?.release) {
+        return { release: cachedEntry.release, etag: cachedEntry.etag, rateLimited: false };
+      }
+      if (res.status === 403 || res.status === 429) {
+        return { release: null, etag: cachedEntry?.etag || '', rateLimited: true };
+      }
       if (!res.ok) continue;
+
       const json = await res.json();
-      const raw = Array.isArray(json) ? json[0] : json;
-      const normalized = normalizeReleasePayload(raw);
-      if (normalized) return normalized;
+      const picked = pickNewestRelease(json);
+      if (picked) {
+        return { release: picked, etag: res.headers.get('ETag') || '', rateLimited: false };
+      }
     } catch (_) {
       clearTimeout(timer);
     }
   }
-  return null;
+  return { release: null, etag: '', rateLimited: false };
 }
 
 function initGitHubReleaseSync() {
+  const domVersionEl = document.querySelector('[data-release-version]');
+  const baselineVersion = (domVersionEl?.textContent || PENGU_RELEASE_CONFIG.fallbackVersion).trim();
+
   let cachedEntry = null;
   try {
+    localStorage.removeItem('pengu-github-release-cache-v1');
     const rawCache = localStorage.getItem(PENGU_RELEASE_CONFIG.cacheKey);
     if (rawCache) {
       cachedEntry = JSON.parse(rawCache);
@@ -1392,20 +1462,43 @@ function initGitHubReleaseSync() {
     cachedEntry = null;
   }
 
-  if (cachedEntry && cachedEntry.release) {
+  // Only render optimistic cached entry if it is at least as new as HTML baseline
+  if (cachedEntry?.release && compareReleaseVersions(cachedEntry.release.version, baselineVersion) >= 0) {
     applyReleaseToDOM(cachedEntry.release);
-    if (Date.now() - (cachedEntry.fetchedAt || 0) < PENGU_RELEASE_CONFIG.cacheTtlMs) {
-      return;
-    }
+  } else {
+    cachedEntry = null;
   }
 
-  fetchLatestGitHubRelease().then(liveRelease => {
-    if (!liveRelease) return;
-    applyReleaseToDOM(liveRelease);
+  // Respect brief backoff only if a previous uncached request just hit GitHub rate limit
+  if (cachedEntry?.rateLimitedUntil && Date.now() < cachedEntry.rateLimitedUntil && !cachedEntry?.etag) {
+    return;
+  }
+
+  fetchLatestGitHubRelease(cachedEntry).then(({ release, etag, rateLimited }) => {
+    if (rateLimited) {
+      try {
+        localStorage.setItem(
+          PENGU_RELEASE_CONFIG.cacheKey,
+          JSON.stringify({
+            ...(cachedEntry || {}),
+            rateLimitedUntil: Date.now() + PENGU_RELEASE_CONFIG.rateLimitCooldownMs
+          })
+        );
+      } catch (_) {
+        // Ignore storage quota errors
+      }
+      return;
+    }
+
+    if (!release) return;
+    if (compareReleaseVersions(release.version, baselineVersion) >= 0) {
+      applyReleaseToDOM(release);
+    }
+
     try {
       localStorage.setItem(
         PENGU_RELEASE_CONFIG.cacheKey,
-        JSON.stringify({ fetchedAt: Date.now(), release: liveRelease })
+        JSON.stringify({ fetchedAt: Date.now(), etag, release })
       );
     } catch (_) {
       // Ignore storage quota errors in private browsing
