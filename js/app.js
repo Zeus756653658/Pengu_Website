@@ -545,8 +545,8 @@ function initTheme() {
 const SCREEN_DATA = {
   home: {
     src: 'assets/screenshots/home.jpg',
-    title: 'Home Screen — Ready Status & Echo Music',
-    desc: 'Instant video link bar, MP4/320kbps MP3 cards, FFmpeg Trimmer, Browser sniffer, and Echo Music Player & Dynamic Island launcher.'
+    title: 'Home Screen — Ready Status & Music Player',
+    desc: 'Instant video link bar, MP4/320kbps MP3 cards, FFmpeg Trimmer, Browser sniffer, and Music Player & Dynamic Island launcher.'
   },
   musicPlayer: {
     src: 'assets/screenshots/music-player.jpg',
@@ -560,7 +560,7 @@ const SCREEN_DATA = {
   },
   musicSoundFx: {
     src: 'assets/screenshots/music-soundfx.jpg',
-    title: 'Echo Sound FX & Player Studio',
+    title: 'Sound FX & Player Studio',
     desc: 'Switch Player Look (Apple Music / Material You), Seekbar Style, hardware Android AudioFX EQ presets, and Bass Boost.'
   },
   progress: {
@@ -666,7 +666,7 @@ function initDeviceShowcase() {
 }
 
 /* ---------------------------------------------------------
-   2B. Music UI & Echo Sound FX Section Switcher
+   2B. Music UI & AudioFX Section Switcher
    --------------------------------------------------------- */
 function initMusicShowcase() {
   const stageEl = document.getElementById('music-screen-stage');
@@ -1813,7 +1813,7 @@ function initCartoonExperience() {
   const mascotLines = [
     'Swipe my phone screens or scroll down to grab APK! →',
     'Up to 4K 2160p AV01 + 60fps native merging!',
-    'Built-in Echo Music UI, synced lyrics & AudioFX EQ!',
+    'Built-in Music Player UI, synced lyrics & AudioFX EQ!',
     '100% Free & Libre — zero ads, zero tracking!',
     'Scroll down to the Download section for all 4 APK builds ↓'
   ];
