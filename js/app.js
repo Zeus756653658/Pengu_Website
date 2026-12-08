@@ -473,6 +473,7 @@ function createSwipeShowcase({
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initMotionSystem();
+  initCartoonExperience();
   initDeviceShowcase();
   initMusicShowcase();
   initLightbox();
@@ -480,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFaqAccordion();
   initMobileNav();
   initCopyButtons();
-  initDownloadModal();
+  initApkAutoSuggestion();
   initGitHubReleaseSync();
 });
 
@@ -1151,21 +1152,232 @@ function initCopyButtons() {
 
 
 /* ---------------------------------------------------------
-   8. Download Option Popup Modal
+   8. Smart Device & Architecture Auto-Suggestion Engine
    --------------------------------------------------------- */
-function initDownloadModal() {
-  const modal = document.getElementById('download-modal');
-  const closeBtn = document.getElementById('download-modal-close');
-  const triggers = document.querySelectorAll('.download-modal-trigger, a[href="#download-modal"], [data-download-modal]');
+const APK_ARCH_META = {
+  arm64: {
+    name: 'ARM64-v8a',
+    shortLabel: 'Modern Android Phone (64-bit)',
+    presetReason: 'Best fit for 90%+ modern Android 8–15 phones (Samsung, Pixel, OnePlus, Xiaomi) — smallest & fastest native install.'
+  },
+  armv7: {
+    name: 'ARMeabi-v7a',
+    shortLabel: 'Older Android Phone (32-bit)',
+    presetReason: 'Lightweight 32-bit ARM build tuned for older Android devices and entry-level chipsets.'
+  },
+  x86_64: {
+    name: 'x86_64',
+    shortLabel: '64-bit PC Emulator / ChromeOS',
+    presetReason: 'Built for 64-bit x86 Android emulators (BlueStacks, LDPlayer, Nox, WSA) and Chromebooks.'
+  },
+  x86: {
+    name: 'x86',
+    shortLabel: '32-bit x86 Emulator / VM',
+    presetReason: 'Dedicated 32-bit x86 build for legacy virtual machines and older PC emulators.'
+  }
+};
 
-  if (!modal) return;
+function detectVisitorDeviceSync() {
+  const ua = navigator.userAgent || '';
+  const platform = navigator.platform || '';
+  const combo = `${ua} ${platform}`;
 
-  const { openModal } = setupModalAccessibility(
-    modal,
-    closeBtn,
-    () => modal.querySelector('.download-option-item') || closeBtn
-  );
-  triggers.forEach(t => t.addEventListener('click', openModal));
+  if (/Android/i.test(ua)) {
+    if (/x86_64|x64|amd64/i.test(combo)) {
+      return {
+        arch: 'x86_64',
+        deviceChip: 'Android (x86_64)',
+        reason: 'Detected 64-bit x86 Android hardware — direct x86_64 APK avoids translation lag.'
+      };
+    }
+    if (/\b(i686|i386|x86)\b/i.test(combo)) {
+      return {
+        arch: 'x86',
+        deviceChip: 'Android (32-bit x86)',
+        reason: 'Detected 32-bit x86 Android environment — x86 APK is your exact match.'
+      };
+    }
+    if (/armv7|armeabi-v7a|armv6/i.test(combo) && !/aarch64|arm64|armv8/i.test(combo)) {
+      return {
+        arch: 'armv7',
+        deviceChip: 'Android (32-bit ARM)',
+        reason: 'Detected 32-bit ARM processor — lighter ARMeabi-v7a APK recommended for your device.'
+      };
+    }
+    return {
+      arch: 'arm64',
+      deviceChip: 'Android Phone (ARM64)',
+      reason: 'Detected Android phone — ARM64-v8a gives fastest native performance & smaller APK size.'
+    };
+  }
+
+  if (/CrOS/i.test(ua)) {
+    const isArm = /aarch64|arm64|armv8/i.test(combo);
+    return isArm
+      ? {
+          arch: 'arm64',
+          deviceChip: 'ChromeOS (ARM64)',
+          reason: 'Detected ARM64 Chromebook — ARM64-v8a matches your Chromebook Android runtime.'
+        }
+      : {
+          arch: 'x86_64',
+          deviceChip: 'ChromeOS (x86_64)',
+          reason: 'Detected ChromeOS x86_64 — install x86_64 APK for your Chromebook Android subsystem.'
+        };
+  }
+
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return {
+      arch: 'arm64',
+      deviceChip: 'iPhone / iPad (Transfer)',
+      reason: 'Pengu requires Android 8.0+. Transfer ARM64-v8a to your Android phone or grab Universal APK below.'
+    };
+  }
+
+  const isArmDesktop = /arm64|aarch64/i.test(combo);
+  const osName = /Win/i.test(platform) || /Windows/i.test(ua)
+    ? 'Windows PC'
+    : /Mac/i.test(platform) || /Macintosh/i.test(ua)
+      ? (isArmDesktop ? 'Apple Silicon Mac' : 'Mac')
+      : /Linux/i.test(platform)
+        ? 'Linux PC'
+        : 'Desktop Browser';
+
+  return {
+    arch: 'arm64',
+    deviceChip: isArmDesktop ? `${osName} (ARM64)` : `${osName}`,
+    reason: `Browsing from ${osName} — sending to an Android phone? Modern phones use ARM64-v8a. Using BlueStacks / WSA on PC? Tap "PC Emulator".`
+  };
+}
+
+function initApkAutoSuggestion() {
+  const suggestRoot = document.getElementById('apk-auto-suggest');
+  const grid = document.getElementById('download-arch-grid');
+  if (!suggestRoot || !grid) return;
+
+  const chipEl = document.getElementById('apk-detected-device');
+  const titleEl = document.getElementById('apk-suggest-title');
+  const descEl = document.getElementById('apk-suggest-desc');
+  const btnEl = document.getElementById('apk-suggest-btn');
+  const btnLabelEl = document.getElementById('apk-suggest-btn-label');
+  const btnSizeEl = document.getElementById('apk-suggest-btn-size');
+  const presetBtns = Array.from(document.querySelectorAll('.apk-preset-btn'));
+
+  let activePreset = 'auto';
+  let autoDetected = detectVisitorDeviceSync();
+
+  const applySuggestion = (arch, reasonText, chipText) => {
+    const validArch = APK_ARCH_META[arch] ? arch : 'arm64';
+    const meta = APK_ARCH_META[validArch];
+    const targetCard = grid.querySelector(`.apk-mini-card[data-apk-arch="${validArch}"]`);
+
+    if (chipEl && chipText) chipEl.textContent = `Detected: ${chipText}`;
+    if (titleEl) titleEl.textContent = `Recommended APK: ${meta.name}`;
+    if (descEl) descEl.textContent = reasonText || meta.presetReason;
+
+    // Highlight matching 4x2 box and update badges cleanly
+    grid.querySelectorAll('.apk-mini-card[data-apk-arch]').forEach(card => {
+      const cardArch = card.getAttribute('data-apk-arch');
+      const isMatch = cardArch === validArch;
+      card.classList.toggle('is-suggested', isMatch);
+      const badge = card.querySelector('.apk-mini-badge');
+      if (badge) {
+        badge.textContent = isMatch ? '★ SUGGESTED' : (badge.getAttribute('data-default-badge') || 'APK BUILD');
+      }
+    });
+
+    // Keep primary Suggestion CTA button synced with live card href, filename & size
+    if (btnEl && targetCard) {
+      const liveHref = targetCard.getAttribute('href');
+      const liveDownload = targetCard.getAttribute('download');
+      const liveSize = targetCard.querySelector('[data-apk-size]')?.textContent?.trim();
+      if (liveHref) btnEl.setAttribute('href', liveHref);
+      if (liveDownload) btnEl.setAttribute('download', liveDownload);
+      if (btnLabelEl) btnLabelEl.textContent = `Install ${meta.name}`;
+      if (btnSizeEl && liveSize) btnSizeEl.textContent = liveSize;
+    }
+  };
+
+  const renderCurrentSelection = () => {
+    if (activePreset === 'auto') {
+      applySuggestion(autoDetected.arch, autoDetected.reason, autoDetected.deviceChip);
+    } else {
+      const meta = APK_ARCH_META[activePreset] || APK_ARCH_META.arm64;
+      applySuggestion(activePreset, `${meta.shortLabel} selected — ${meta.presetReason}`, autoDetected.deviceChip);
+    }
+  };
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePreset = btn.getAttribute('data-arch-preset') || 'auto';
+      presetBtns.forEach(b => b.classList.toggle('active', b === btn));
+      renderCurrentSelection();
+    });
+  });
+
+  window.__penguRefreshSuggestion = renderCurrentSelection;
+  renderCurrentSelection();
+
+  // Progressive Client Hints check for exact CPU bitness & Android device model
+  const uaData = navigator.userAgentData;
+  if (uaData && typeof uaData.getHighEntropyValues === 'function') {
+    uaData.getHighEntropyValues(['architecture', 'bitness', 'platform', 'model']).then(hints => {
+      if (!hints) return;
+      const plat = hints.platform || (uaData.platform || '');
+      const arch = String(hints.architecture || '').toLowerCase();
+      const bitness = String(hints.bitness || '');
+      const model = hints.model ? String(hints.model).trim() : '';
+
+      if (/Android/i.test(plat)) {
+        const devSuffix = model ? ` • ${model}` : '';
+        if (arch === 'arm' && bitness === '32') {
+          autoDetected = {
+            arch: 'armv7',
+            deviceChip: `Android${devSuffix} (32-bit ARM)`,
+            reason: 'High-accuracy device check: 32-bit ARM Android detected — install compact ARMeabi-v7a.'
+          };
+        } else if (arch === 'x86' && bitness === '64') {
+          autoDetected = {
+            arch: 'x86_64',
+            deviceChip: `Android${devSuffix} (x86_64)`,
+            reason: 'High-accuracy device check: 64-bit x86 Android detected — x86_64 APK recommended.'
+          };
+        } else if (arch === 'x86' && bitness === '32') {
+          autoDetected = {
+            arch: 'x86',
+            deviceChip: `Android${devSuffix} (32-bit x86)`,
+            reason: 'High-accuracy device check: 32-bit x86 Android detected — install x86 APK.'
+          };
+        } else {
+          autoDetected = {
+            arch: 'arm64',
+            deviceChip: `Android${devSuffix} (ARM64-v8a)`,
+            reason: 'High-accuracy device check: 64-bit ARM Android detected — ARM64-v8a is your best match.'
+          };
+        }
+      } else if (/Chrome OS|ChromeOS/i.test(plat)) {
+        const isArm = arch === 'arm';
+        autoDetected = {
+          arch: isArm ? 'arm64' : 'x86_64',
+          deviceChip: `ChromeOS (${isArm ? 'ARM64' : 'x86_64'})`,
+          reason: isArm
+            ? 'Detected ARM64 Chromebook — ARM64-v8a matches your Android runtime.'
+            : 'Detected ChromeOS x86_64 — x86_64 APK runs natively on your Chromebook.'
+        };
+      } else if (plat) {
+        const cpuTag = arch ? `${arch.toUpperCase()}${bitness ? ' ' + bitness + '-bit' : ''}` : (bitness ? `${bitness}-bit` : '');
+        autoDetected = {
+          arch: 'arm64',
+          deviceChip: cpuTag ? `${plat} (${cpuTag})` : plat,
+          reason: `Detected ${plat} ${cpuTag ? '(' + cpuTag + ') ' : ''}— sending to a phone? Modern Android phones use ARM64-v8a. On BlueStacks/WSA? Pick PC Emulator.`
+        };
+      }
+
+      renderCurrentSelection();
+    }).catch(() => {
+      // Fallback already applied synchronously
+    });
+  }
 }
 
 /* ---------------------------------------------------------
@@ -1269,48 +1481,60 @@ function pickNewestRelease(payload) {
   return candidates[0];
 }
 
-function createDynamicApkRow(asset) {
+function createDynamicApkCard(asset) {
   const link = document.createElement('a');
   link.href = asset.url;
-  link.className = 'download-option-item';
+  link.className = 'apk-mini-card';
   link.setAttribute('download', asset.name);
   link.setAttribute('data-dynamic-apk', 'true');
+  link.setAttribute('role', 'listitem');
 
-  const info = document.createElement('div');
-  info.className = 'download-option-info';
+  const top = document.createElement('div');
+  top.className = 'apk-mini-top';
 
-  const header = document.createElement('div');
-  header.className = 'download-option-header';
+  const heading = document.createElement('div');
+  heading.className = 'apk-mini-heading';
 
   const archName = document.createElement('span');
-  archName.className = 'download-arch-name';
+  archName.className = 'apk-mini-name';
   archName.textContent = asset.name.replace(/\.apk$/i, '');
 
   const badge = document.createElement('span');
-  badge.className = 'download-arch-badge';
+  badge.className = 'apk-mini-badge';
+  badge.setAttribute('data-default-badge', 'APK BUILD');
   badge.textContent = 'APK BUILD';
 
-  header.appendChild(archName);
-  header.appendChild(badge);
+  heading.appendChild(archName);
+  heading.appendChild(badge);
+
+  const logoWrap = document.createElement('span');
+  logoWrap.className = 'apk-mini-logo';
+  logoWrap.setAttribute('aria-hidden', 'true');
+  const logoImg = document.createElement('img');
+  logoImg.src = 'assets/icons/pengu-logo.png';
+  logoImg.alt = '';
+  logoImg.width = 24;
+  logoImg.height = 24;
+  logoWrap.appendChild(logoImg);
+
+  top.appendChild(heading);
+  top.appendChild(logoWrap);
 
   const desc = document.createElement('p');
-  desc.className = 'download-option-desc';
+  desc.className = 'apk-mini-desc';
   desc.textContent = `Direct GitHub release asset (${asset.name})`;
 
-  info.appendChild(header);
-  info.appendChild(desc);
-
-  const meta = document.createElement('div');
-  meta.className = 'download-option-meta';
+  const footer = document.createElement('div');
+  footer.className = 'apk-mini-footer';
 
   const sizeTag = document.createElement('span');
-  sizeTag.className = 'download-size-tag tabular-nums';
+  sizeTag.className = 'apk-mini-size tabular-nums';
   sizeTag.textContent = asset.sizeText || 'APK';
 
   const actionBtn = document.createElement('span');
-  actionBtn.className = 'download-action-btn';
+  actionBtn.className = 'apk-mini-cta';
   actionBtn.innerHTML = `
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
       <polyline points="7 10 12 15 17 10"></polyline>
       <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -1318,10 +1542,11 @@ function createDynamicApkRow(asset) {
     <span>Download</span>
   `;
 
-  meta.appendChild(sizeTag);
-  meta.appendChild(actionBtn);
-  link.appendChild(info);
-  link.appendChild(meta);
+  footer.appendChild(sizeTag);
+  footer.appendChild(actionBtn);
+  link.appendChild(top);
+  link.appendChild(desc);
+  link.appendChild(footer);
   return link;
 }
 
@@ -1356,30 +1581,30 @@ function applyReleaseToDOM(release) {
     el.setAttribute('href', release.releaseUrl);
   });
 
-  // 2. Update all APK download links (Hero, Header, Drawer, Sticky Bar, Download Section & Modal)
-  const modalBody = document.getElementById('download-modal-body');
-  if (modalBody) {
-    modalBody.querySelectorAll('[data-dynamic-apk="true"]').forEach(el => el.remove());
+  // 2. Update all APK download links (Header, Drawer, Download 4x2 Grid & Universal fallback)
+  const archGrid = document.getElementById('download-arch-grid');
+  if (archGrid) {
+    archGrid.querySelectorAll('[data-dynamic-apk="true"]').forEach(el => el.remove());
   }
 
   document.querySelectorAll('a[data-apk-arch]').forEach(link => {
     const arch = link.getAttribute('data-apk-arch');
     const asset = byArch[arch];
-    const isModalRow = link.classList.contains('download-option-item');
+    const isArchCard = link.classList.contains('apk-mini-card');
 
     if (asset) {
       link.setAttribute('href', asset.url);
       link.setAttribute('download', asset.name);
-      if (isModalRow) link.hidden = false;
-    } else if (isModalRow) {
+      if (isArchCard) link.hidden = false;
+    } else if (isArchCard) {
       link.hidden = true;
     }
   });
 
-  // Append any extra unlisted APK assets dynamically into modal body
-  if (modalBody && extraAssets.length > 0) {
+  // Append any extra unlisted APK assets dynamically into architecture grid
+  if (archGrid && extraAssets.length > 0) {
     for (const extra of extraAssets) {
-      modalBody.appendChild(createDynamicApkRow(extra));
+      archGrid.appendChild(createDynamicApkCard(extra));
     }
   }
 
@@ -1391,6 +1616,11 @@ function applyReleaseToDOM(release) {
       el.textContent = asset.sizeText;
     }
   });
+
+  // Keep Smart Auto-Suggestion CTA & sizes synced with the latest GitHub release
+  if (typeof window.__penguRefreshSuggestion === 'function') {
+    window.__penguRefreshSuggestion();
+  }
 
   // 4. Sync JSON-LD softwareVersion metadata cleanly
   const ldScript = document.querySelector('script[type="application/ld+json"]');
@@ -1511,16 +1741,20 @@ function initGitHubReleaseSync() {
    --------------------------------------------------------- */
 function initMotionSystem() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const heroBadge = document.querySelector('.hero-badge');
+  const ambientTargets = [
+    document.querySelector('.hero-badge'),
+    document.getElementById('hero-pengu-stage'),
+    ...document.querySelectorAll('.cartoon-sticker')
+  ].filter(Boolean);
 
-  // Pause hero badge pulse ring cleanly whenever offscreen (fixing-motion-performance)
-  if (heroBadge && 'IntersectionObserver' in window && !prefersReduced) {
+  // Pause hero ambient loops cleanly whenever offscreen (fixing-motion-performance)
+  if (ambientTargets.length > 0 && 'IntersectionObserver' in window && !prefersReduced) {
     const pulseObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        heroBadge.classList.toggle('is-offscreen', !entry.isIntersecting);
+        entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
       }
     }, { threshold: 0.01 });
-    pulseObserver.observe(heroBadge);
+    ambientTargets.forEach(el => pulseObserver.observe(el));
   }
 
   if (prefersReduced || !('IntersectionObserver' in window)) return;
@@ -1568,4 +1802,86 @@ function initMotionSystem() {
   });
 
   allTargets.forEach(el => revealObserver.observe(el));
+}
+
+/* ---------------------------------------------------------
+   11. 3D Cartoon Mascot Interaction & rAF Pointer Tilt
+   --------------------------------------------------------- */
+function initCartoonExperience() {
+  const mascotBtn = document.getElementById('hero-pengu-mascot');
+  const speechEl = document.getElementById('pengu-speech-text');
+  const mascotLines = [
+    'Swipe my phone screens or scroll down to grab APK! →',
+    'Up to 4K 2160p AV01 + 60fps native merging!',
+    'Built-in Echo Music UI, synced lyrics & AudioFX EQ!',
+    '100% Free & Libre — zero ads, zero tracking!',
+    'Scroll down to the Download section for all 4 APK builds ↓'
+  ];
+  let lineIndex = 0;
+
+  if (mascotBtn) {
+    mascotBtn.addEventListener('click', () => {
+      lineIndex = (lineIndex + 1) % mascotLines.length;
+      if (speechEl) {
+        speechEl.textContent = mascotLines[lineIndex];
+        runMotion(speechEl, [
+          { opacity: 0, transform: 'translateY(6px) scale(0.95)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ], { duration: 200, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+      }
+      const svg = mascotBtn.querySelector('.pengu-buddy-svg');
+      if (svg) {
+        runMotion(svg, [
+          { transform: 'translateY(0) scaleX(1) scaleY(1)' },
+          { transform: 'translateY(-14px) scaleX(0.92) scaleY(1.1)', offset: 0.35 },
+          { transform: 'translateY(2px) scaleX(1.06) scaleY(0.94)', offset: 0.72 },
+          { transform: 'translateY(0) scaleX(1) scaleY(1)' }
+        ], { duration: 360, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+      }
+    });
+  }
+
+  // Smooth rAF-batched 3D tilt for fine pointers (frontend-slides TiltEffect + fixing-motion-performance)
+  if (prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    return;
+  }
+
+  const attachTilt = (el, maxDeg) => {
+    let rafId = null;
+    let targetX = 0;
+    let targetY = 0;
+
+    const applyTransform = () => {
+      rafId = null;
+      if (el.querySelector('.device-screen.is-dragging')) {
+        el.style.transform = '';
+        return;
+      }
+      el.style.transform = `perspective(950px) rotateX(${targetX.toFixed(2)}deg) rotateY(${targetY.toFixed(2)}deg) translateZ(0)`;
+    };
+
+    el.addEventListener('pointermove', (e) => {
+      if (el.querySelector('.device-screen.is-dragging')) {
+        el.style.transform = '';
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / (rect.width || 1) - 0.5;
+      const ny = (e.clientY - rect.top) / (rect.height || 1) - 0.5;
+      targetY = Math.max(-maxDeg, Math.min(maxDeg, nx * maxDeg * 2));
+      targetX = Math.max(-maxDeg, Math.min(maxDeg, -ny * maxDeg * 2));
+      if (!rafId) rafId = requestAnimationFrame(applyTransform);
+    }, { passive: true });
+
+    el.addEventListener('pointerleave', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      el.style.transform = '';
+    });
+  };
+
+  document.querySelectorAll('.device-frame').forEach(frame => attachTilt(frame, 6.5));
+  document.querySelectorAll('.feature-card').forEach(card => attachTilt(card, 4.5));
 }

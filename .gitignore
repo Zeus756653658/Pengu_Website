@@ -1,5 +1,6 @@
 # Ignore local skill reference clone and raw source screenshots
 GHITHUB REPO/
+D Skills/
 SS/
 
 # OS & Editor temporary files
