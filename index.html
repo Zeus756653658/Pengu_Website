@@ -95,12 +95,12 @@
       <!-- Desktop Navigation Links -->
       <nav aria-label="Primary Navigation">
         <ul class="nav-links">
-          <li><a href="#device-showcase" class="nav-link">App Preview</a></li>
+          <li><a href="#device-showcase" class="nav-link">3D Story</a></li>
+          <li><a href="#screenshots" class="nav-link">Folders</a></li>
+          <li><a href="#playground" class="nav-link">Simulator</a></li>
           <li><a href="#music-engine" class="nav-link">Music UI</a></li>
-          <li><a href="#playground" class="nav-link">Live Simulator</a></li>
-          <li><a href="#features" class="nav-link">Features</a></li>
-          <li><a href="#specs" class="nav-link">Tech Specs</a></li>
-          <li><a href="#comparison" class="nav-link">Comparison</a></li>
+          <li><a href="#comparison" class="nav-link">Compare</a></li>
+          <li><a href="#download" class="nav-link">Download</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
@@ -166,12 +166,12 @@
 
     <!-- Mobile Nav Drawer -->
     <div id="mobile-nav-drawer" class="mobile-nav-drawer" role="region" aria-label="Mobile Navigation">
-      <a href="#device-showcase" class="nav-link">App Preview</a>
-      <a href="#music-engine" class="nav-link">Music UI &amp; AudioFX</a>
+      <a href="#device-showcase" class="nav-link">3D Scroll Story</a>
+      <a href="#screenshots" class="nav-link">Screenshot Folders</a>
       <a href="#playground" class="nav-link">Live Simulator</a>
-      <a href="#features" class="nav-link">Features</a>
-      <a href="#specs" class="nav-link">Tech Specs</a>
-      <a href="#comparison" class="nav-link">Comparison</a>
+      <a href="#music-engine" class="nav-link">Music UI &amp; AudioFX</a>
+      <a href="#comparison" class="nav-link">Compare</a>
+      <a href="#download" class="nav-link">Download APK</a>
       <a href="#faq" class="nav-link">FAQ</a>
       <div
         style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
@@ -197,236 +197,300 @@
     </div>
   </header>
 
-  <main id="main-content">
-    <!-- =========================================================================
-         2. Hero Section
-         ========================================================================= -->
-    <section class="hero-section" aria-labelledby="hero-heading">
-      <div class="hero-glow-bg" aria-hidden="true"></div>
+  <!-- Hybrid Layer 1: Circular Clip-Path & Opacity Room Backdrops -->
+  <div class="hybrid-room-backdrops" id="hybrid-room-backdrops" aria-hidden="true">
+    <div class="hybrid-room-sheet hybrid-room-hero" id="room-hero"></div>
+    <div class="hybrid-room-sheet hybrid-room-dive" id="room-dive"></div>
+    <div class="hybrid-room-sheet hybrid-room-spotlight-clip" id="room-spotlight"></div>
+    <div class="hybrid-room-sheet hybrid-room-frost-clip" id="room-frost"></div>
+    <div class="hybrid-room-sheet hybrid-room-studio" id="room-studio"></div>
+  </div>
 
-      <div class="container-7xl hero-grid">
-        <!-- Hero Left Column: Editorial & Value Proposition -->
-        <div class="hero-content">
-          <div class="hero-badge">
-            <span class="hero-badge-dot" aria-hidden="true"></span>
-            <span><span class="tabular-nums" data-release-v-version>v1.3.4-beta.7</span> Released &bull; 100% Free &amp;
-              Libre Software</span>
+  <!-- Hybrid Layer 2: Giant Depth Back Words Behind Flying Phone -->
+  <div class="hybrid-back-panel" id="hybrid-back-panel" aria-hidden="true">
+    <div class="hybrid-back-word" id="bw-hero">PENGU 4K</div>
+    <div class="hybrid-back-word" id="bw-dive">STREAM CORE</div>
+    <div class="hybrid-back-word" id="bw-spot">SPOTLIGHT</div>
+    <div class="hybrid-back-word" id="bw-frost">320K FROST</div>
+    <div class="hybrid-back-word" id="bw-studio">AUDIOFX</div>
+  </div>
+
+  <!-- Hybrid Layer 3: Fixed GPU 60fps Flying 3D Phone + Orbiting Cartoon Stickers -->
+  <div class="hybrid-stage-rig" id="hybrid-stage-rig">
+    <div class="phone-flight-carrier" id="phone-flight-carrier">
+      <div class="studio-halo-ring" id="studio-halo-ring" aria-hidden="true"></div>
+
+      <!-- Orbiting Cartoon Stickers -->
+      <div class="flying-sticker st-4k" id="st-4k" aria-hidden="true">&#9889; 4K 60FPS</div>
+      <div class="flying-sticker st-mp3" id="st-mp3" aria-hidden="true">&#127925; 320k MP3</div>
+      <div class="flying-sticker st-ads" id="st-ads" aria-hidden="true">&#128737;&#65039; 0 ADS</div>
+      <div class="flying-sticker st-ffmpeg" id="st-ffmpeg" aria-hidden="true">&#9986;&#65039; FFMPEG</div>
+
+      <!-- Interactive Hardware-Accelerated CSS 3D Phone (Swipe Left/Right + Click to Zoom) -->
+      <div class="css-3d-phone" id="css-3d-phone" role="region" aria-label="Interactive Pengu Mobile Device Preview">
+        <span class="phone-btn-power" aria-hidden="true"></span>
+        <span class="phone-btn-vol-up" aria-hidden="true"></span>
+        <span class="phone-btn-vol-dn" aria-hidden="true"></span>
+
+        <div class="phone-screen-wrap zoom-trigger" id="device-screen-stage" tabindex="0" role="region"
+          aria-roledescription="carousel" aria-label="Pengu app screens preview — swipe left or right"
+          title="Swipe left/right to switch screens, or click to zoom">
+          <div class="device-island" aria-hidden="true">
+            <div class="island-camera"></div>
+            <div class="island-sensor"></div>
           </div>
 
-          <h1 id="hero-heading" class="hero-title">
-            Download anything, anytime. <span class="gradient-text">In up to 4K 60fps.</span>
-          </h1>
+          <img id="device-screen-img" src="assets/screenshots/home.jpg"
+            alt="Pengu App Home Screen — Fast Paste and Downloader Cards" class="device-screen-img" width="276"
+            height="600" draggable="false">
 
-          <p class="hero-description">
-            Pengu is a privacy-first, lightning-fast media downloader and audio trimmer for Android. Built with native
-            performance, granular stream control, in-app browser media detection, and zero ads.
-          </p>
+          <div class="phone-glass-glint" aria-hidden="true"></div>
 
-          <!-- Interactive 3D Cartoon Pengu Companion (No direct APK CTA so visitors scroll & explore) -->
-          <div class="pengu-buddy-stage" id="hero-pengu-stage">
-            <button id="hero-pengu-mascot" class="pengu-buddy-btn" type="button"
-              aria-label="Tap Pengu mascot to bounce and cycle tips">
-              <span class="pengu-ground-shadow" aria-hidden="true"></span>
-              <svg class="pengu-buddy-svg" viewBox="0 0 120 120" width="84" height="84" aria-hidden="true">
-                <defs>
-                  <radialGradient id="pengu-body-3d" cx="38%" cy="32%" r="68%">
-                    <stop offset="0%" stop-color="#FFFFFF" />
-                    <stop offset="68%" stop-color="#F1F5FF" />
-                    <stop offset="100%" stop-color="#CBD5F5" />
-                  </radialGradient>
-                  <linearGradient id="pengu-beak-3d" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#FFD166" />
-                    <stop offset="100%" stop-color="#FF7B29" />
-                  </linearGradient>
-                </defs>
-                <!-- Left Flipper -->
-                <g class="pengu-wing-left">
-                  <path d="M29 52 C14 62, 13 82, 22 86 C29 88, 34 76, 36 62 Z" fill="url(#pengu-body-3d)"
-                    stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
-                </g>
-                <!-- Right Flipper -->
-                <g class="pengu-wing-right">
-                  <path d="M91 52 C106 62, 107 82, 98 86 C91 88, 86 76, 84 62 Z" fill="url(#pengu-body-3d)"
-                    stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
-                </g>
-                <!-- Chubby Feet -->
-                <ellipse cx="42" cy="100" rx="14" ry="8.5" fill="url(#pengu-beak-3d)" stroke="#0B0E1D"
-                  stroke-width="5" />
-                <ellipse cx="78" cy="100" rx="14" ry="8.5" fill="url(#pengu-beak-3d)" stroke="#0B0E1D"
-                  stroke-width="5" />
-                <!-- Main Plump Penguin Silhouette -->
-                <path d="M60 16 C39 16, 28 33, 29 56 C27 72, 28 96, 60 96 C92 96, 93 72, 91 56 C92 33, 81 16, 60 16 Z"
-                  fill="url(#pengu-body-3d)" stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
-                <!-- Soft 3D Specular Cheek/Belly Rim -->
-                <ellipse cx="47" cy="30" rx="9" ry="4" transform="rotate(-18 47 30)" fill="#FFFFFF" opacity="0.85" />
-                <!-- Cute Rosy Cheeks -->
-                <ellipse cx="40" cy="49" rx="5.5" ry="3.2" fill="#FF7EA8" opacity="0.55" />
-                <ellipse cx="80" cy="49" rx="5.5" ry="3.2" fill="#FF7EA8" opacity="0.55" />
-                <!-- Blinking Eyes -->
-                <g class="pengu-eyes">
-                  <circle cx="48" cy="41" r="4.8" fill="#0B0E1D" />
-                  <circle cx="46.5" cy="39.3" r="1.6" fill="#FFFFFF" />
-                  <circle cx="72" cy="41" r="4.8" fill="#0B0E1D" />
-                  <circle cx="70.5" cy="39.3" r="1.6" fill="#FFFFFF" />
-                </g>
-                <!-- Signature Angry-Cute Cartoon Eyebrows -->
-                <g class="pengu-brows">
-                  <line x1="42" y1="30" x2="52" y2="35" stroke="#0B0E1D" stroke-width="4.8" stroke-linecap="round" />
-                  <line x1="78" y1="30" x2="68" y2="35" stroke="#0B0E1D" stroke-width="4.8" stroke-linecap="round" />
-                </g>
-                <!-- 3D Rounded Beak -->
-                <path d="M53 46 Q60 43 67 46 L61.5 55.5 Q60 57 58.5 55.5 Z" fill="url(#pengu-beak-3d)" stroke="#0B0E1D"
-                  stroke-width="4.2" stroke-linejoin="round" />
-              </svg>
-            </button>
-
-            <div class="pengu-speech-bubble" id="pengu-speech-bubble" aria-live="polite">
-              <span class="pengu-speech-kicker">PENGU SAYS</span>
-              <span class="pengu-speech-text" id="pengu-speech-text">Swipe my phone screens or scroll down to grab APK!
-                &rarr;</span>
-            </div>
+          <div class="phone-screen-hud" aria-label="Screen navigation controls">
+            <button type="button" class="phone-hud-btn" id="device-prev-btn" aria-label="Previous app screen">&lsaquo;</button>
+            <span id="device-pager-counter" class="tabular-nums">1 / 11</span>
+            <button type="button" class="phone-hud-btn" id="device-next-btn" aria-label="Next app screen">&rsaquo;</button>
+            <button type="button" class="phone-hud-zoom zoom-trigger" aria-label="Inspect full-screen screenshot">&#x26F6;</button>
           </div>
-
-          <!-- Trust & Capabilities Bar -->
-          <div class="hero-trust-row">
-            <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>4K 2160p &amp; AV01</span>
-            </div>
-            <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span class="trust-label-full">320 kbps MP3 Extraction</span>
-              <span class="trust-label-short">320 kbps MP3</span>
-            </div>
-            <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span class="trust-label-full">In-App FFmpeg Trimmer</span>
-              <span class="trust-label-short">FFmpeg Trimmer</span>
-            </div>
-            <div class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span>No Ads or Trackers</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hero Right Column: Authentic Vector Device Frame (Governed by device-frames skill) -->
-        <div class="device-showcase-container" id="device-showcase">
-          <!-- Floating 3D Cartoon Sticker Badges -->
-          <div class="cartoon-sticker sticker-4k" aria-hidden="true">&#9889; 4K 60FPS</div>
-          <div class="cartoon-sticker sticker-mp3" aria-hidden="true">&#127925; 320k MP3</div>
-          <div class="cartoon-sticker sticker-free" aria-hidden="true">&#128737;&#65039; 0 ADS</div>
-
-          <!-- The Physical Vector Frame -->
-          <div class="device-frame" role="region" aria-label="Interactive Pengu Mobile Device Preview">
-            <!-- Hardware Buttons -->
-            <div class="device-button-volume-up" aria-hidden="true"></div>
-            <div class="device-button-volume-down" aria-hidden="true"></div>
-            <div class="device-button-power" aria-hidden="true"></div>
-
-            <!-- Screen Area (Swipe Left/Right like Native App + Tap to Zoom) -->
-            <div class="device-screen zoom-trigger" id="device-screen-stage" tabindex="0" role="region"
-              aria-roledescription="carousel" aria-label="Pengu app screens preview — swipe left or right"
-              title="Swipe left/right to switch screens, or click to zoom">
-              <!-- Punch Hole / Dynamic Island -->
-              <div class="device-island" aria-hidden="true">
-                <div class="island-camera"></div>
-                <div class="island-sensor"></div>
-              </div>
-
-              <!-- High-Fidelity App Screenshot -->
-              <img id="device-screen-img" src="assets/screenshots/home.jpg"
-                alt="Pengu App Home Screen — Fast Paste and Downloader Cards" class="device-screen-img" width="310"
-                height="660" draggable="false">
-
-              <!-- Glass Studio Reflection (photographing-software skill) -->
-              <div class="device-reflection" aria-hidden="true"></div>
-            </div>
-          </div>
-
-          <!-- App-Style Swipe Controls & Counter Bar -->
-          <div class="device-pager-bar" aria-label="Screen navigation controls">
-            <button class="device-pager-btn" id="device-prev-btn" type="button" aria-label="Previous app screen">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-            </button>
-            <div class="device-pager-pill tabular-nums" aria-live="polite">
-              <span id="device-pager-counter">1 / 11</span>
-              <span class="device-pager-sep" aria-hidden="true">&bull;</span>
-              <span>Swipe screen</span>
-            </div>
-            <button class="device-pager-btn" id="device-next-btn" type="button" aria-label="Next app screen">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Screen Switcher Tabs -->
-          <div class="device-tabs-nav" role="tablist" aria-label="App Screen Views">
-            <button class="device-tab-btn active" data-screen="home" role="tab" aria-selected="true" type="button">🏠
-              Home</button>
-            <button class="device-tab-btn" data-screen="musicPlayer" role="tab" aria-selected="false" type="button">🎵
-              Music UI</button>
-            <button class="device-tab-btn" data-screen="musicLyrics" role="tab" aria-selected="false" type="button">📝
-              Lyrics</button>
-            <button class="device-tab-btn" data-screen="musicSoundFx" role="tab" aria-selected="false" type="button">🎚️
-              Sound FX</button>
-            <button class="device-tab-btn" data-screen="progress" role="tab" aria-selected="false" type="button">⏳
-              Progress</button>
-            <button class="device-tab-btn" data-screen="downloads" role="tab" aria-selected="false" type="button">📁
-              Vault &amp; Lib</button>
-            <button class="device-tab-btn" data-screen="settingsHub" role="tab" aria-selected="false" type="button">🔒
-              Activity Hub</button>
-            <button class="device-tab-btn" data-screen="format" role="tab" aria-selected="false" type="button">🎛️ 4K
-              Formats</button>
-            <button class="device-tab-btn" data-screen="downloading" role="tab" aria-selected="false" type="button">⚡
-              Active Ring</button>
-            <button class="device-tab-btn" data-screen="menu" role="tab" aria-selected="false" type="button">🛠️ Drawer
-              Tools</button>
-            <button class="device-tab-btn" data-screen="about" role="tab" aria-selected="false" type="button">ℹ️ About
-              Dev</button>
-          </div>
-
-          <!-- Dynamic Caption -->
-          <div style="text-align: center; margin-top: 14px;">
-            <div id="device-caption-title" style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Home
-              Screen — Ready Status &amp; Music Player</div>
-            <div id="device-caption-desc"
-              style="font-size: 12px; color: var(--text-muted); max-width: 380px; margin-top: 4px;">Instant video link
-              bar, MP4/320kbps MP3 cards, FFmpeg Trimmer, Browser sniffer, and Music Player &amp; Dynamic Island
-              launcher.</div>
-          </div>
-
-          <button class="device-zoom-pill zoom-trigger" type="button"
-            aria-label="Open screenshot in full-screen lightbox">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <polyline points="9 21 3 21 3 15"></polyline>
-              <line x1="21" y1="3" x2="14" y2="10"></line>
-              <line x1="3" y1="21" x2="10" y2="14"></line>
-            </svg>
-            <span>Click to inspect original 1080×2400 screenshot</span>
-          </button>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- =========================================================================
+         2. Fast Hybrid 3D Scroll Story Band (Hero + Sticky Circular Rooms)
+         ========================================================================= -->
+    <div class="hybrid-story-band" id="hybrid-story-band">
+      <!-- STAGE 0: HERO SECTION -->
+      <section class="story-stage stage-hero" id="device-showcase" aria-labelledby="hero-heading">
+        <div class="stage-sticky">
+          <div class="front-panel">
+            <div class="front-copy">
+              <div class="hero-badge">
+                <span class="hero-badge-dot" aria-hidden="true"></span>
+                <span><span class="tabular-nums" data-release-v-version>v1.3.4-beta.7</span> Released &bull; Fast Hybrid 3D &bull; Zero Ads</span>
+              </div>
+
+              <h1 id="hero-heading" class="hero-title">
+                Download anything, anytime. <span class="gradient-text">In up to 4K 60fps.</span>
+              </h1>
+
+              <p class="hero-description">
+                Privacy-first media downloader, FFmpeg audio trimmer, and built-in Music Player for Android — with smooth 3D scroll transitions and 11 live screens.
+              </p>
+
+              <!-- Interactive 3D Cartoon Pengu Companion -->
+              <div class="pengu-buddy-stage" id="hero-pengu-stage">
+                <button id="hero-pengu-mascot" class="pengu-buddy-btn" type="button"
+                  aria-label="Tap Pengu mascot to bounce and cycle tips">
+                  <span class="pengu-ground-shadow" aria-hidden="true"></span>
+                  <svg class="pengu-buddy-svg" viewBox="0 0 120 120" width="84" height="84" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="pengu-body-3d" cx="38%" cy="32%" r="68%">
+                        <stop offset="0%" stop-color="#FFFFFF" />
+                        <stop offset="68%" stop-color="#F1F5FF" />
+                        <stop offset="100%" stop-color="#CBD5F5" />
+                      </radialGradient>
+                      <linearGradient id="pengu-beak-3d" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD166" />
+                        <stop offset="100%" stop-color="#FF7B29" />
+                      </linearGradient>
+                    </defs>
+                    <g class="pengu-wing-left">
+                      <path d="M29 52 C14 62, 13 82, 22 86 C29 88, 34 76, 36 62 Z" fill="url(#pengu-body-3d)"
+                        stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
+                    </g>
+                    <g class="pengu-wing-right">
+                      <path d="M91 52 C106 62, 107 82, 98 86 C91 88, 86 76, 84 62 Z" fill="url(#pengu-body-3d)"
+                        stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
+                    </g>
+                    <ellipse cx="42" cy="100" rx="14" ry="8.5" fill="url(#pengu-beak-3d)" stroke="#0B0E1D" stroke-width="5" />
+                    <ellipse cx="78" cy="100" rx="14" ry="8.5" fill="url(#pengu-beak-3d)" stroke="#0B0E1D" stroke-width="5" />
+                    <path d="M60 16 C39 16, 28 33, 29 56 C27 72, 28 96, 60 96 C92 96, 93 72, 91 56 C92 33, 81 16, 60 16 Z"
+                      fill="url(#pengu-body-3d)" stroke="#0B0E1D" stroke-width="5.5" stroke-linejoin="round" />
+                    <ellipse cx="47" cy="30" rx="9" ry="4" transform="rotate(-18 47 30)" fill="#FFFFFF" opacity="0.85" />
+                    <ellipse cx="40" cy="49" rx="5.5" ry="3.2" fill="#FF7EA8" opacity="0.55" />
+                    <ellipse cx="80" cy="49" rx="5.5" ry="3.2" fill="#FF7EA8" opacity="0.55" />
+                    <g class="pengu-eyes">
+                      <circle cx="48" cy="41" r="4.8" fill="#0B0E1D" />
+                      <circle cx="46.5" cy="39.3" r="1.6" fill="#FFFFFF" />
+                      <circle cx="72" cy="41" r="4.8" fill="#0B0E1D" />
+                      <circle cx="70.5" cy="39.3" r="1.6" fill="#FFFFFF" />
+                    </g>
+                    <g class="pengu-brows">
+                      <line x1="42" y1="30" x2="52" y2="35" stroke="#0B0E1D" stroke-width="4.8" stroke-linecap="round" />
+                      <line x1="78" y1="30" x2="68" y2="35" stroke="#0B0E1D" stroke-width="4.8" stroke-linecap="round" />
+                    </g>
+                    <path d="M53 46 Q60 43 67 46 L61.5 55.5 Q60 57 58.5 55.5 Z" fill="url(#pengu-beak-3d)" stroke="#0B0E1D"
+                      stroke-width="4.2" stroke-linejoin="round" />
+                  </svg>
+                </button>
+
+                <div class="pengu-speech-bubble" id="pengu-speech-bubble" aria-live="polite">
+                  <span class="pengu-speech-kicker">PENGU SAYS</span>
+                  <span class="pengu-speech-text" id="pengu-speech-text">Swipe the 3D phone or scroll down for APK &amp; folders! &rarr;</span>
+                </div>
+              </div>
+
+              <!-- Quick Screen Switcher Pills for Flying 3D Phone -->
+              <div class="device-tabs-nav" role="tablist" aria-label="App Screen Views">
+                <button class="device-tab-btn active" data-screen="home" role="tab" aria-selected="true" type="button">🏠 Home</button>
+                <button class="device-tab-btn" data-screen="format" role="tab" aria-selected="false" type="button">🎛️ 4K</button>
+                <button class="device-tab-btn" data-screen="musicPlayer" role="tab" aria-selected="false" type="button">🎵 Music UI</button>
+                <button class="device-tab-btn" data-screen="musicLyrics" role="tab" aria-selected="false" type="button">📝 Lyrics</button>
+                <button class="device-tab-btn" data-screen="musicSoundFx" role="tab" aria-selected="false" type="button">🎚️ Sound FX</button>
+                <button class="device-tab-btn" data-screen="progress" role="tab" aria-selected="false" type="button">⏳ Progress</button>
+                <button class="device-tab-btn" data-screen="downloads" role="tab" aria-selected="false" type="button">📁 Vault</button>
+                <button class="device-tab-btn" data-screen="settingsHub" role="tab" aria-selected="false" type="button">🔒 Activity</button>
+                <button class="device-tab-btn" data-screen="downloading" role="tab" aria-selected="false" type="button">⚡ Queue</button>
+                <button class="device-tab-btn" data-screen="menu" role="tab" aria-selected="false" type="button">🛠️ Drawer</button>
+                <button class="device-tab-btn" data-screen="about" role="tab" aria-selected="false" type="button">ℹ️ About</button>
+              </div>
+
+              <div id="device-caption-title" style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Home Screen — Ready Status &amp; Music Player</div>
+              <div id="device-caption-desc" style="display: none;">Instant video link bar, MP4/320kbps MP3 cards, FFmpeg Trimmer, Browser sniffer, and Music Player &amp; Dynamic Island launcher.</div>
+
+              <div class="hero-trust-row">
+                <div class="trust-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>4K 2160p AV01</span>
+                </div>
+                <div class="trust-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span class="trust-label-full">320 kbps MP3 &amp; AudioFX</span>
+                  <span class="trust-label-short">320 kbps MP3</span>
+                </div>
+                <div class="trust-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>No Ads</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 1: STREAM CORE DIVE -->
+      <section class="story-stage" id="stage-dive" aria-label="4K Stream Core Stage">
+        <div class="stage-sticky">
+          <div class="front-panel">
+            <div class="front-copy align-right paper-callout">
+              <span class="stage-badge">Room 01 &bull; 4K Engine &amp; Progress</span>
+              <h2 class="stage-title">Smooth Banking 3D Flight</h2>
+              <p class="stage-desc">
+                Watch the Pengu phone bank cleanly in 3D across the screen while previewing live Download Queue &amp; Native Stream controls.
+              </p>
+              <div class="metric-row">
+                <span class="metric-chip">GPU TRANSLATE3D</span>
+                <span class="metric-chip">PROGRESS + CLI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: CIRCULAR CLIP-PATH WIPE #1 (SPOTLIGHT) -->
+      <section class="story-stage" id="stage-spot" aria-label="Codec Spotlight Stage">
+        <div class="stage-sticky">
+          <div class="front-panel">
+            <div class="front-copy paper-callout">
+              <span class="stage-badge">Room 02 &bull; Circular Clip Wipe</span>
+              <h2 class="stage-title">Obsidian Codec Spotlight</h2>
+              <p class="stage-desc">
+                A radial circular <code>clip-path</code> wipe unveils an obsidian dark chamber showcasing native 2160p AV01 + Opus stream picking inside Pengu.
+              </p>
+              <div class="metric-row">
+                <span class="metric-chip">3840x2160 AV01</span>
+                <span class="metric-chip">ZERO CLOUD DELAY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: CIRCULAR CLIP-PATH WIPE #2 (ARCTIC FROST) -->
+      <section class="story-stage" id="stage-frost" aria-label="Arctic Frost Stage">
+        <div class="stage-sticky">
+          <div class="front-panel">
+            <div class="front-copy align-right paper-callout">
+              <span class="stage-badge">Room 03 &bull; Speed Frost Room</span>
+              <h2 class="stage-title">Arctic Synced Lyrics &amp; Hub</h2>
+              <p class="stage-desc">
+                A second cool circular transition bursts open as stickers orbit wide and Pengu switches smoothly to real-time LRCLIB Synced Lyrics.
+              </p>
+              <div class="metric-row">
+                <span class="metric-chip">LRCLIB SYNC</span>
+                <span class="metric-chip">SQUIGGLY WAVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: AUDIOFX STUDIO & HALO -->
+      <section class="story-stage" id="stage-studio" aria-label="AudioFX Studio Stage">
+        <div class="stage-sticky">
+          <div class="front-panel">
+            <div class="front-copy paper-callout">
+              <span class="stage-badge">Room 04 &bull; Sound FX Halo</span>
+              <h2 class="stage-title">Equalizer &amp; Vault Polish</h2>
+              <p class="stage-desc">
+                Inside Studio Room, a dashed glowing turntable halo spins behind the phone while displaying Sound FX presets, Material You &amp; Private Vault.
+              </p>
+              <div class="metric-row">
+                <span class="metric-chip">AUDIOFX EQ</span>
+                <span class="metric-chip">PIN / BIOMETRIC VAULT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="lower-sections-band" id="lower-sections-band">
+      <!-- =========================================================================
+           2B. Separate Mobile-Folder Style Screenshot Gallery Section (#screenshots)
+           ========================================================================= -->
+      <section class="section" id="screenshots" aria-labelledby="screenshots-heading"
+        style="border-bottom: 1px solid var(--border-subtle);">
+        <div class="container-7xl">
+          <div class="section-header">
+            <span class="section-tag">Mobile Album Browser</span>
+            <h2 id="screenshots-heading" class="section-title">Screenshot Folders &amp; Gallery</h2>
+            <p class="section-subtitle">Organized like folders inside your Android Gallery — tap any folder to view its screens, or tap a screenshot to zoom full-screen.</p>
+          </div>
+
+          <div class="gallery-folder-shell">
+            <!-- Mobile-Style Folder Albums Grid (Populated cleanly by js/app.js) -->
+            <div class="gallery-folders-grid" id="gallery-folders-grid" role="tablist" aria-label="Screenshot Album Folders"></div>
+
+            <!-- Open Folder Header Bar & Breadcrumb -->
+            <div class="gallery-folder-bar" id="gallery-folder-bar">
+              <div class="gallery-breadcrumb" id="gallery-breadcrumb">
+                <span aria-hidden="true">📂</span>
+                <span id="gallery-folder-title">All Screens (11 Screenshots)</span>
+              </div>
+              <div class="gallery-bar-right">
+                <button type="button" class="gallery-back-btn" id="gallery-all-btn" hidden>← All Folders</button>
+                <span style="font-size: 12.5px; color: var(--text-muted);" id="gallery-folder-hint">Tap any screenshot to inspect</span>
+              </div>
+            </div>
+
+            <!-- Active Folder Torn-Notebook Screenshot Cards -->
+            <div class="ss-showcase-grid" id="gallery-folder-items" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
 
     <!-- =========================================================================
          3. Interactive Media Stream Simulator (Playground)
@@ -852,8 +916,8 @@
           <span>👈 Scroll horizontally to compare features 👉</span>
         </div>
         <div class="table-responsive">
-          <table class="comparison-table">
-            <thead>
+          <table class="comparison-table" id="comparison-table">
+            <thead id="comparison-thead">
               <tr>
                 <th scope="col" style="min-width: 160px;">Feature</th>
                 <th scope="col" class="col-highlight" style="min-width: 170px;">🐧 Pengu (<span class="tabular-nums"
@@ -862,7 +926,7 @@
                 <th scope="col" style="min-width: 150px;">Generic Play Store Apps</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="comparison-tbody">
               <tr>
                 <td><strong>4K 2160p &amp; AV01 Support</strong></td>
                 <td class="col-highlight"><span class="check-icon">&check; Full 4K 60fps</span></td>
@@ -901,8 +965,8 @@
                 <td><span class="cross-icon">&cross; Account risks</span></td>
               </tr>
               <tr>
-                <td><strong>Private Vault &amp; Dynamic Island</strong></td>
-                <td class="col-highlight"><span class="check-icon">&check; PIN/Fingerprint Vault + Island</span></td>
+                <td><strong>Private Vault &amp; Library Privacy</strong></td>
+                <td class="col-highlight"><span class="check-icon">&check; PIN / Biometric Vault Lock</span></td>
                 <td><span class="cross-icon">&cross; None</span></td>
                 <td><span class="cross-icon">&cross; None</span></td>
               </tr>
@@ -920,6 +984,14 @@
               </tr>
             </tbody>
           </table>
+          <div class="comparison-sync-bar" id="comparison-sync-bar">
+            <span class="comparison-sync-status" id="comparison-sync-status">
+              📝 Auto-synced with latest GitHub Release Notes (<span class="tabular-nums" data-release-v-version>v1.3.4-beta.7</span>)
+            </span>
+            <a href="https://github.com/Zeus756653658/Pengu/releases" target="_blank" rel="noopener noreferrer" class="comparison-sync-link" data-release-url>
+              <span>Read Full Release Notes ↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -1019,7 +1091,7 @@
                   <span class="apk-mini-badge" data-default-badge="MODERN 64-BIT">&starf; SUGGESTED</span>
                 </div>
                 <span class="apk-mini-logo" aria-hidden="true">
-                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24" loading="lazy">
+                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24">
                 </span>
               </div>
               <p class="apk-mini-desc">Modern Android 8–15 phones (Samsung, Pixel, OnePlus, Xiaomi)</p>
@@ -1047,7 +1119,7 @@
                   <span class="apk-mini-badge" data-default-badge="32-BIT LEGACY">32-BIT LEGACY</span>
                 </div>
                 <span class="apk-mini-logo" aria-hidden="true">
-                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24" loading="lazy">
+                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24">
                 </span>
               </div>
               <p class="apk-mini-desc">Older 32-bit Android phones &amp; entry-level chipsets</p>
@@ -1075,7 +1147,7 @@
                   <span class="apk-mini-badge" data-default-badge="PC EMULATOR / 64">PC EMULATOR / 64</span>
                 </div>
                 <span class="apk-mini-logo" aria-hidden="true">
-                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24" loading="lazy">
+                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24">
                 </span>
               </div>
               <p class="apk-mini-desc">64-bit Emulators (BlueStacks, LDPlayer, Nox), ChromeOS, WSA</p>
@@ -1102,7 +1174,7 @@
                   <span class="apk-mini-badge" data-default-badge="32-BIT EMULATOR">32-BIT EMULATOR</span>
                 </div>
                 <span class="apk-mini-logo" aria-hidden="true">
-                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24" loading="lazy">
+                  <img src="assets/icons/pengu-logo.png" alt="" width="24" height="24">
                 </span>
               </div>
               <p class="apk-mini-desc">32-bit x86 Android virtual machines &amp; legacy emulators</p>
@@ -1243,12 +1315,13 @@
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- =========================================================================
-       9. Site Footer
+       9. Site Footer + Cursor-Reactive Giant PENGU Wordmark
        ========================================================================= -->
-  <footer class="site-footer" role="contentinfo">
+  <footer class="site-footer" id="site-footer" role="contentinfo" style="position: relative; z-index: 6;">
     <div class="container-7xl">
       <div class="footer-top">
         <div class="footer-brand">
@@ -1269,10 +1342,10 @@
         <div class="footer-col">
           <h5>Navigation</h5>
           <ul>
-            <li><a href="#device-showcase">App Preview</a></li>
+            <li><a href="#device-showcase">3D Scroll Story</a></li>
+            <li><a href="#screenshots">Screenshot Folders</a></li>
             <li><a href="#playground">Live Simulator</a></li>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#comparison">Comparison</a></li>
             <li><a href="#download">Download APK</a></li>
           </ul>
         </div>
@@ -1314,6 +1387,16 @@
           <span>No Ads</span>
         </div>
       </div>
+
+      <div class="hybrid-reactive-footer" id="hybrid-reactive-footer" aria-hidden="true">
+        <div class="reactive-word">
+          <span class="reactive-letter">P</span>
+          <span class="reactive-letter">E</span>
+          <span class="reactive-letter">N</span>
+          <span class="reactive-letter">G</span>
+          <span class="reactive-letter">U</span>
+        </div>
+      </div>
     </div>
   </footer>
 
@@ -1331,7 +1414,7 @@
         </svg>
       </button>
       <div class="lightbox-stage" id="lightbox-stage">
-        <img id="lightbox-img" src="" alt="Screenshot Full View" class="lightbox-img" draggable="false">
+        <img id="lightbox-img" src="assets/screenshots/home.jpg" alt="Screenshot Full View" class="lightbox-img" draggable="false">
       </div>
       <div class="lightbox-nav-bar">
         <button id="lightbox-prev" class="lightbox-nav-btn" aria-label="Previous screenshot" type="button">
