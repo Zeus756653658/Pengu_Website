@@ -1208,6 +1208,27 @@ const APK_ARCH_META = {
   }
 };
 
+function getArchFromClientHints(architecture, bitness) {
+  const cpu = String(architecture || '').toLowerCase();
+  const is32Bit = String(bitness || '') === '32';
+
+  if (cpu === 'arm' || cpu === 'arm64' || cpu === 'aarch64') {
+    return is32Bit ? 'armv7' : 'arm64';
+  }
+  if (cpu === 'x86' || /^i[3-6]86$/.test(cpu)) {
+    return is32Bit ? 'x86' : 'x86_64';
+  }
+  return null;
+}
+
+function getArchFromUserAgent(combo) {
+  if (/armv7|armeabi-v7a|armv6/i.test(combo)) return 'armv7';
+  if (/arm64|aarch64|armv8/i.test(combo)) return 'arm64';
+  if (/x86_64|x64|amd64/i.test(combo)) return 'x86_64';
+  if (/\b(i686|i386|x86)\b/i.test(combo)) return 'x86';
+  return null;
+}
+
 function detectVisitorDeviceSync() {
   const ua = navigator.userAgent || '';
   const platform = navigator.platform || '';
@@ -1265,7 +1286,8 @@ function detectVisitorDeviceSync() {
     };
   }
 
-  const isArmDesktop = /arm64|aarch64/i.test(combo);
+  const desktopArch = getArchFromUserAgent(combo) || 'x86_64';
+  const isArmDesktop = desktopArch === 'arm64';
   const osName = /Win/i.test(platform) || /Windows/i.test(ua)
     ? 'Windows PC'
     : /Mac/i.test(platform) || /Macintosh/i.test(ua)
@@ -1275,9 +1297,9 @@ function detectVisitorDeviceSync() {
         : 'Desktop Browser';
 
   return {
-    arch: 'arm64',
-    deviceChip: isArmDesktop ? `${osName} (ARM64)` : `${osName}`,
-    reason: `Browsing from ${osName} — sending to an Android phone? Modern phones use ARM64-v8a. Using BlueStacks / WSA on PC? Tap "PC Emulator".`
+    arch: desktopArch,
+    deviceChip: `${osName} (${APK_ARCH_META[desktopArch].name})`,
+    reason: `Detected ${osName} — ${APK_ARCH_META[desktopArch].name} is the closest match for this computer. For an Android phone, select Modern Phone or 32-bit Phone.`
   };
 }
 
@@ -1358,22 +1380,23 @@ function initApkAutoSuggestion() {
       const arch = String(hints.architecture || '').toLowerCase();
       const bitness = String(hints.bitness || '');
       const model = hints.model ? String(hints.model).trim() : '';
+      const hintedArch = getArchFromClientHints(arch, bitness);
 
       if (/Android/i.test(plat)) {
         const devSuffix = model ? ` • ${model}` : '';
-        if (arch === 'arm' && bitness === '32') {
+        if (hintedArch === 'armv7') {
           autoDetected = {
             arch: 'armv7',
             deviceChip: `Android${devSuffix} (32-bit ARM)`,
             reason: 'High-accuracy device check: 32-bit ARM Android detected — install compact ARMeabi-v7a.'
           };
-        } else if (arch === 'x86' && bitness === '64') {
+        } else if (hintedArch === 'x86_64') {
           autoDetected = {
             arch: 'x86_64',
             deviceChip: `Android${devSuffix} (x86_64)`,
             reason: 'High-accuracy device check: 64-bit x86 Android detected — x86_64 APK recommended.'
           };
-        } else if (arch === 'x86' && bitness === '32') {
+        } else if (hintedArch === 'x86') {
           autoDetected = {
             arch: 'x86',
             deviceChip: `Android${devSuffix} (32-bit x86)`,
@@ -1387,20 +1410,27 @@ function initApkAutoSuggestion() {
           };
         }
       } else if (/Chrome OS|ChromeOS/i.test(plat)) {
-        const isArm = arch === 'arm';
+        const chromebookArch = hintedArch || 'x86_64';
         autoDetected = {
-          arch: isArm ? 'arm64' : 'x86_64',
-          deviceChip: `ChromeOS (${isArm ? 'ARM64' : 'x86_64'})`,
-          reason: isArm
-            ? 'Detected ARM64 Chromebook — ARM64-v8a matches your Android runtime.'
+          arch: chromebookArch,
+          deviceChip: `ChromeOS (${APK_ARCH_META[chromebookArch].name})`,
+          reason: chromebookArch === 'arm64' || chromebookArch === 'armv7'
+            ? `Detected ${APK_ARCH_META[chromebookArch].name} Chromebook — matching APK architecture.`
             : 'Detected ChromeOS x86_64 — x86_64 APK runs natively on your Chromebook.'
+        };
+      } else if (/Windows|macOS|Linux/i.test(plat)) {
+        const desktopArch = hintedArch || autoDetected.arch;
+        autoDetected = {
+          arch: desktopArch,
+          deviceChip: `${plat} (${APK_ARCH_META[desktopArch].name})`,
+          reason: `Detected ${plat} ${APK_ARCH_META[desktopArch].name} — best match for this computer. For an Android phone, select Modern Phone or 32-bit Phone.`
         };
       } else if (plat) {
         const cpuTag = arch ? `${arch.toUpperCase()}${bitness ? ' ' + bitness + '-bit' : ''}` : (bitness ? `${bitness}-bit` : '');
         autoDetected = {
-          arch: 'arm64',
+          arch: autoDetected.arch,
           deviceChip: cpuTag ? `${plat} (${cpuTag})` : plat,
-          reason: `Detected ${plat} ${cpuTag ? '(' + cpuTag + ') ' : ''}— sending to a phone? Modern Android phones use ARM64-v8a. On BlueStacks/WSA? Pick PC Emulator.`
+          reason: `Detected ${plat} ${cpuTag ? '(' + cpuTag + ') ' : ''}— using the closest available APK architecture.`
         };
       }
 
