@@ -1418,7 +1418,7 @@ const PENGU_RELEASE_CONFIG = {
   owner: 'Zeus756653658',
   repo: 'Pengu',
   cacheKey: 'pengu-github-release-cache-v3',
-  fallbackVersion: '1.3.4-beta.7',
+  fallbackVersion: '1.3.7-beta.10',
   rateLimitCooldownMs: 90 * 1000,
   fetchTimeoutMs: 6000
 };
