@@ -75,7 +75,6 @@ function createSwipeShowcase({
   if (usePeek) {
     peekImg = document.createElement('img');
     peekImg.className = `${imgEl.className} device-screen-peek`;
-    peekImg.src = imgEl.getAttribute('src') || 'assets/screenshots/home.jpg';
     peekImg.alt = '';
     peekImg.setAttribute('aria-hidden', 'true');
     peekImg.draggable = false;
@@ -459,11 +458,11 @@ function createSwipeShowcase({
       const foundIdx = keys.indexOf(startKey);
       commitIndex(foundIdx >= 0 ? foundIdx : 0, false);
     },
-    setIndexImmediate: (targetKeyOrIndex, notify = false) => {
+    setIndexImmediate: (targetKeyOrIndex) => {
       const idx = typeof targetKeyOrIndex === 'number'
         ? targetKeyOrIndex
         : keys.indexOf(targetKeyOrIndex);
-      commitIndex(idx >= 0 ? idx : 0, notify);
+      commitIndex(idx >= 0 ? idx : 0, false);
     },
     goTo,
     prev: () => goTo(activeIndex - 1, -1),
@@ -476,8 +475,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMotionSystem();
   initCartoonExperience();
   initDeviceShowcase();
-  initHybridScrollStory();
-  initMobileFolderGallery();
   initMusicShowcase();
   initLightbox();
   initPlayground();
@@ -644,11 +641,7 @@ function initDeviceShowcase() {
       }
     }
 
-    const tabNav = nextTab.parentElement;
-    if (tabNav && tabNav.scrollWidth > tabNav.clientWidth) {
-      const targetLeft = nextTab.offsetLeft - tabNav.clientWidth / 2 + nextTab.clientWidth / 2;
-      tabNav.scrollTo({ left: Math.max(0, targetLeft), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    }
+    nextTab.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
   }
 
   const pager = createSwipeShowcase({
@@ -665,26 +658,11 @@ function initDeviceShowcase() {
   if (!pager) return;
 
   tabButtons.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      window.__penguHeroManualLock = true;
-      pager.goTo(idx);
-    });
+    btn.addEventListener('click', () => pager.goTo(idx));
   });
 
-  if (prevBtn) prevBtn.addEventListener('click', () => {
-    window.__penguHeroManualLock = true;
-    pager.prev();
-  });
-  if (nextBtn) nextBtn.addEventListener('click', () => {
-    window.__penguHeroManualLock = true;
-    pager.next();
-  });
-
-  window.__penguSetStoryPhoneScreen = (key) => {
-    if (key !== currentScreenKey && typeof pager.setIndexImmediate === 'function') {
-      pager.setIndexImmediate(key, true);
-    }
-  };
+  if (prevBtn) prevBtn.addEventListener('click', () => pager.prev());
+  if (nextBtn) nextBtn.addEventListener('click', () => pager.next());
 }
 
 /* ---------------------------------------------------------
@@ -872,15 +850,6 @@ function initLightbox() {
       lightboxPager.next();
     }
   });
-
-  if (lightboxPager) {
-    window.__penguOpenLightboxWithKeys = (customKeys, activeKey, evt) => {
-      if (Array.isArray(customKeys) && customKeys.length) {
-        lightboxPager.setKeys(customKeys, activeKey || customKeys[0]);
-      }
-      openModal(evt);
-    };
-  }
 
   zoomTriggers.forEach(trigger => {
     trigger.addEventListener('click', (e) => {
@@ -1208,27 +1177,6 @@ const APK_ARCH_META = {
   }
 };
 
-function getArchFromClientHints(architecture, bitness) {
-  const cpu = String(architecture || '').toLowerCase();
-  const is32Bit = String(bitness || '') === '32';
-
-  if (cpu === 'arm' || cpu === 'arm64' || cpu === 'aarch64') {
-    return is32Bit ? 'armv7' : 'arm64';
-  }
-  if (cpu === 'x86' || /^i[3-6]86$/.test(cpu)) {
-    return is32Bit ? 'x86' : 'x86_64';
-  }
-  return null;
-}
-
-function getArchFromUserAgent(combo) {
-  if (/armv7|armeabi-v7a|armv6/i.test(combo)) return 'armv7';
-  if (/arm64|aarch64|armv8/i.test(combo)) return 'arm64';
-  if (/x86_64|x64|amd64/i.test(combo)) return 'x86_64';
-  if (/\b(i686|i386|x86)\b/i.test(combo)) return 'x86';
-  return null;
-}
-
 function detectVisitorDeviceSync() {
   const ua = navigator.userAgent || '';
   const platform = navigator.platform || '';
@@ -1286,8 +1234,7 @@ function detectVisitorDeviceSync() {
     };
   }
 
-  const desktopArch = getArchFromUserAgent(combo) || 'x86_64';
-  const isArmDesktop = desktopArch === 'arm64';
+  const isArmDesktop = /arm64|aarch64/i.test(combo);
   const osName = /Win/i.test(platform) || /Windows/i.test(ua)
     ? 'Windows PC'
     : /Mac/i.test(platform) || /Macintosh/i.test(ua)
@@ -1297,9 +1244,9 @@ function detectVisitorDeviceSync() {
         : 'Desktop Browser';
 
   return {
-    arch: desktopArch,
-    deviceChip: `${osName} (${APK_ARCH_META[desktopArch].name})`,
-    reason: `Detected ${osName} — ${APK_ARCH_META[desktopArch].name} is the closest match for this computer. For an Android phone, select Modern Phone or 32-bit Phone.`
+    arch: 'arm64',
+    deviceChip: isArmDesktop ? `${osName} (ARM64)` : `${osName}`,
+    reason: `Browsing from ${osName} — sending to an Android phone? Modern phones use ARM64-v8a. Using BlueStacks / WSA on PC? Tap "PC Emulator".`
   };
 }
 
@@ -1380,23 +1327,22 @@ function initApkAutoSuggestion() {
       const arch = String(hints.architecture || '').toLowerCase();
       const bitness = String(hints.bitness || '');
       const model = hints.model ? String(hints.model).trim() : '';
-      const hintedArch = getArchFromClientHints(arch, bitness);
 
       if (/Android/i.test(plat)) {
         const devSuffix = model ? ` • ${model}` : '';
-        if (hintedArch === 'armv7') {
+        if (arch === 'arm' && bitness === '32') {
           autoDetected = {
             arch: 'armv7',
             deviceChip: `Android${devSuffix} (32-bit ARM)`,
             reason: 'High-accuracy device check: 32-bit ARM Android detected — install compact ARMeabi-v7a.'
           };
-        } else if (hintedArch === 'x86_64') {
+        } else if (arch === 'x86' && bitness === '64') {
           autoDetected = {
             arch: 'x86_64',
             deviceChip: `Android${devSuffix} (x86_64)`,
             reason: 'High-accuracy device check: 64-bit x86 Android detected — x86_64 APK recommended.'
           };
-        } else if (hintedArch === 'x86') {
+        } else if (arch === 'x86' && bitness === '32') {
           autoDetected = {
             arch: 'x86',
             deviceChip: `Android${devSuffix} (32-bit x86)`,
@@ -1410,27 +1356,20 @@ function initApkAutoSuggestion() {
           };
         }
       } else if (/Chrome OS|ChromeOS/i.test(plat)) {
-        const chromebookArch = hintedArch || 'x86_64';
+        const isArm = arch === 'arm';
         autoDetected = {
-          arch: chromebookArch,
-          deviceChip: `ChromeOS (${APK_ARCH_META[chromebookArch].name})`,
-          reason: chromebookArch === 'arm64' || chromebookArch === 'armv7'
-            ? `Detected ${APK_ARCH_META[chromebookArch].name} Chromebook — matching APK architecture.`
+          arch: isArm ? 'arm64' : 'x86_64',
+          deviceChip: `ChromeOS (${isArm ? 'ARM64' : 'x86_64'})`,
+          reason: isArm
+            ? 'Detected ARM64 Chromebook — ARM64-v8a matches your Android runtime.'
             : 'Detected ChromeOS x86_64 — x86_64 APK runs natively on your Chromebook.'
-        };
-      } else if (/Windows|macOS|Linux/i.test(plat)) {
-        const desktopArch = hintedArch || autoDetected.arch;
-        autoDetected = {
-          arch: desktopArch,
-          deviceChip: `${plat} (${APK_ARCH_META[desktopArch].name})`,
-          reason: `Detected ${plat} ${APK_ARCH_META[desktopArch].name} — best match for this computer. For an Android phone, select Modern Phone or 32-bit Phone.`
         };
       } else if (plat) {
         const cpuTag = arch ? `${arch.toUpperCase()}${bitness ? ' ' + bitness + '-bit' : ''}` : (bitness ? `${bitness}-bit` : '');
         autoDetected = {
-          arch: autoDetected.arch,
+          arch: 'arm64',
           deviceChip: cpuTag ? `${plat} (${cpuTag})` : plat,
-          reason: `Detected ${plat} ${cpuTag ? '(' + cpuTag + ') ' : ''}— using the closest available APK architecture.`
+          reason: `Detected ${plat} ${cpuTag ? '(' + cpuTag + ') ' : ''}— sending to a phone? Modern Android phones use ARM64-v8a. On BlueStacks/WSA? Pick PC Emulator.`
         };
       }
 
@@ -1447,8 +1386,8 @@ function initApkAutoSuggestion() {
 const PENGU_RELEASE_CONFIG = {
   owner: 'Zeus756653658',
   repo: 'Pengu',
-  cacheKey: 'pengu-github-release-cache-v3',
-  fallbackVersion: '1.3.7-beta.10',
+  cacheKey: 'pengu-github-release-cache-v2',
+  fallbackVersion: '1.3.4-beta.7',
   rateLimitCooldownMs: 90 * 1000,
   fetchTimeoutMs: 6000
 };
@@ -1469,16 +1408,14 @@ function classifyApkArch(filename) {
   return 'other';
 }
 
-/** Compare release version strings such as "1.3.6-beta-9" vs "1.3.6-beta.10" or "1.3.4". */
+/** Compare release version strings such as "1.3.4-beta.7" vs "1.3.4" or "1.2.0". */
 function compareReleaseVersions(a, b) {
   const parse = (ver) => {
     const clean = String(ver || '').trim().replace(/^v/i, '');
-    const dashIdx = clean.indexOf('-');
-    const core = dashIdx === -1 ? clean : clean.slice(0, dashIdx);
-    const pre = dashIdx === -1 ? '' : clean.slice(dashIdx + 1);
+    const [core, pre = ''] = clean.split('-', 2);
     return {
       nums: core.split('.').map(n => parseInt(n, 10) || 0),
-      pre: pre ? pre.split(/[.-]+/).filter(Boolean).map(p => (/^\d+$/.test(p) ? parseInt(p, 10) : p.toLowerCase())) : []
+      pre: pre ? pre.split('.').map(p => (/^\d+$/.test(p) ? parseInt(p, 10) : p.toLowerCase())) : []
     };
   };
   const va = parse(a);
@@ -1518,17 +1455,10 @@ function normalizeReleasePayload(raw) {
   if (apkAssets.length === 0) return null;
 
   const rawTag = String(raw.tag_name || '').trim();
-  const tagVersion = rawTag.replace(/^v/i, '') || PENGU_RELEASE_CONFIG.fallbackVersion;
-  // Prefer dot-formatted version from release title (e.g. "Pengu - 1.3.6-beta.9") when semantically identical to tag ("1.3.6-beta-9")
-  const titleMatch = String(raw.name || '').match(/(\d+\.\d+\.\d+(?:[-.][a-zA-Z0-9.]+)?)/);
-  const cleanVersion = (titleMatch && compareReleaseVersions(titleMatch[1], tagVersion) === 0)
-    ? titleMatch[1]
-    : tagVersion;
+  const cleanVersion = rawTag.replace(/^v/i, '') || PENGU_RELEASE_CONFIG.fallbackVersion;
   return {
     version: cleanVersion,
     vVersion: `v${cleanVersion}`,
-    releaseName: String(raw.name || '').trim(),
-    body: typeof raw.body === 'string' ? raw.body.slice(0, 16000) : '',
     publishedAt: raw.published_at || raw.created_at || '',
     releaseUrl: raw.html_url || `https://github.com/${PENGU_RELEASE_CONFIG.owner}/${PENGU_RELEASE_CONFIG.repo}/releases`,
     assets: apkAssets
@@ -1692,9 +1622,6 @@ function applyReleaseToDOM(release) {
     window.__penguRefreshSuggestion();
   }
 
-  // 3B. Auto-update Comparison Table directly from GitHub Release Notes
-  applyReleaseNotesToComparisonTable(release);
-
   // 4. Sync JSON-LD softwareVersion metadata cleanly
   const ldScript = document.querySelector('script[type="application/ld+json"]');
   if (ldScript) {
@@ -1704,389 +1631,6 @@ function applyReleaseToDOM(release) {
       ldScript.textContent = JSON.stringify(ld, null, 2);
     } catch (_) {
       // Ignore invalid JSON-LD edits
-    }
-  }
-}
-
-function sanitizeReleaseText(raw) {
-  return String(raw || '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/__([^_]+)__/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\bEcho[-\s]*style\b/gi, 'Modern')
-    .replace(/\bEcho\s+(Sound\s*FX|AudioFX|Music(?:\s+Player)?)\b/gi, '$1')
-    .replace(/\bEcho\b/gi, '')
-    .replace(/^[^\w(]+/, '')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/\s+([,.:;])/g, '$1')
-    .trim();
-}
-
-function summarizeReleaseHighlight(detailText, fallbackTitle) {
-  let clean = sanitizeReleaseText(detailText)
-    .replace(/\([^)]*(?:\.kt|\.xml|Util|Bar|Page|Manager|Dialog)[^)]*\)/gi, '')
-    .replace(/\b[A-Z][a-z]+(?:[A-Z][a-z]+)+\b(?:\s+and\s+\b[A-Z][a-z]+(?:[A-Z][a-z]+)+\b)?\s+(?:with|to|for)\s+/g, '')
-    .replace(/^(?:Added|Fixed|Updated|Upgraded|Improved|Built|Introduced)\s+(?:an?\s+|the\s+|built-in\s+|unified\s+)?/i, '')
-    .replace(/\b(?:SettingsPage|WhatsNewDialog|WhatsNewManager|CommandSecurityUtil|DirectFileDownloader|PenguTheme)\b/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-  if (!clean) clean = sanitizeReleaseText(fallbackTitle);
-  // Capitalize first letter cleanly after verb stripping
-  clean = clean.charAt(0).toUpperCase() + clean.slice(1);
-  const firstClause = clean.split(/[.;](?:\s|$)/)[0].trim() || clean;
-  if (firstClause.length <= 64) return firstClause;
-  let shortened = firstClause.slice(0, 62).replace(/\s+\S*$/, '').trim();
-  while (/\s+(?:a|an|the|with|and|or|to|for|of|in|on|at|across|show|using|once)$/i.test(shortened)) {
-    shortened = shortened.replace(/\s+(?:a|an|the|with|and|or|to|for|of|in|on|at|across|show|using|once)$/i, '').trim();
-  }
-  shortened = shortened.replace(/[\s,;:-]+$/, '').trim();
-  return shortened.length >= 16 ? shortened : firstClause.slice(0, 58).replace(/[\s,;:-]+$/, '').trim();
-}
-
-function inferCompetitorColumns(title, detail, category) {
-  const hay = `${title} ${detail}`.toLowerCase();
-  if (category === 'security' || /signing|security|hardening|https|privacy|safe browsing|protection/.test(hay)) {
-    return {
-      sealOk: true,
-      sealText: 'Standard Open-Source',
-      genericOk: false,
-      genericText: 'Ad SDKs & Trackers'
-    };
-  }
-  if (/4k|2160|av01|yt-dlp|cli|terminal|cookie/.test(hay)) {
-    return {
-      sealOk: true,
-      sealText: 'Yes',
-      genericOk: false,
-      genericText: 'Capped / Paywalled'
-    };
-  }
-  if (/music|player|lyric|audiofx|eq|font|glass|playlist|library|vault/.test(hay)) {
-    return {
-      sealOk: false,
-      sealText: 'None',
-      genericOk: false,
-      genericText: 'Not Available / Paid'
-    };
-  }
-  if (/settings|navigation|update dialog|what's new|bug|reliability|status/.test(hay)) {
-    return {
-      sealOk: false,
-      sealText: 'Basic',
-      genericOk: false,
-      genericText: 'Cluttered / Ad Popups'
-    };
-  }
-  return {
-    sealOk: false,
-    sealText: 'None',
-    genericOk: false,
-    genericText: 'None'
-  };
-}
-
-function parseMarkdownComparisonTable(body) {
-  const lines = String(body || '').split(/\r?\n/);
-  for (let i = 0; i < lines.length - 2; i++) {
-    const hdr = lines[i].trim();
-    const sep = lines[i + 1].trim();
-    if (!hdr.startsWith('|') || !/^\|[\s:|-]+\|$/.test(sep)) continue;
-    const cols = hdr.split('|').slice(1, -1).map(c => sanitizeReleaseText(c));
-    if (cols.length < 3) continue;
-    const lowerCols = cols.map(c => c.toLowerCase());
-    if (!lowerCols.some(c => c.includes('feature') || c.includes('capability')) || !lowerCols.some(c => c.includes('pengu'))) {
-      continue;
-    }
-    const rows = [];
-    for (let j = i + 2; j < lines.length; j++) {
-      const rowLine = lines[j].trim();
-      if (!rowLine.startsWith('|')) break;
-      const cells = rowLine.split('|').slice(1, -1).map(c => sanitizeReleaseText(c));
-      if (cells.length >= 3) {
-        rows.push({
-          feature: cells[0],
-          pengu: cells[1],
-          seal: cells[2] || 'None',
-          generic: cells[3] || 'None',
-          sealOk: /^✓|yes|free|supported/i.test(cells[2] || ''),
-          genericOk: /^✓|yes/i.test(cells[3] || ''),
-          tag: null
-        });
-      }
-    }
-    if (rows.length >= 3) return rows;
-  }
-  return null;
-}
-
-function parseReleaseNotesForComparison(release) {
-  const body = String(release?.body || '');
-  const coreVerMatch = String(release?.version || '').match(/^(\d+\.\d+\.\d+)/);
-  const versionShort = coreVerMatch ? `v${coreVerMatch[1]}` : 'Latest';
-
-  const customTable = parseMarkdownComparisonTable(body);
-  if (customTable) {
-    return { rows: customTable, removedNotes: [], isFromNotes: true };
-  }
-
-  const lines = body.split(/\r?\n/);
-  let currentBucket = '';
-  let pendingItem = null;
-  const highlights = [];
-  const removedItems = [];
-
-  const flushPending = () => {
-    if (!pendingItem) return;
-    const detail = pendingItem.subDetails.length > 0 ? pendingItem.subDetails[0] : pendingItem.detail;
-    highlights.push({
-      title: pendingItem.title,
-      detail,
-      category: pendingItem.category
-    });
-    pendingItem = null;
-  };
-
-  for (const rawLine of lines) {
-    const headingMatch = rawLine.match(/^#{2,3}\s+(.+)$/);
-    if (headingMatch) {
-      flushPending();
-      const h = headingMatch[1].toLowerCase();
-      if (/removed|deprecated/.test(h)) {
-        currentBucket = 'removed';
-      } else if (/security|hardening/.test(h)) {
-        currentBucket = 'security';
-      } else if (/new feature|what's new|whats new|improvements|bug fix|highlight/.test(h)) {
-        currentBucket = 'features';
-      } else {
-        currentBucket = 'ignore';
-      }
-      continue;
-    }
-
-    if (!currentBucket || currentBucket === 'ignore') continue;
-
-    // Indented sub-bullet supporting the parent highlight
-    const subMatch = rawLine.match(/^\s{2,}[-*+]\s+(.+)$/);
-    if (subMatch && pendingItem) {
-      const subClean = sanitizeReleaseText(subMatch[1]);
-      if (subClean && !/\.apk\b|[0-9a-f]{32,}/i.test(subClean)) {
-        pendingItem.subDetails.push(subClean);
-      }
-      continue;
-    }
-
-    // Top-level bullet or numbered item: "- **Title:** Description"
-    const itemMatch = rawLine.match(/^(?:[-*+]|\d+\.)\s+(?:[^\w\s*`]{1,4}\s*)?\*\*([^*]+?)\*\*\s*[:—–-]?\s*(.*)$/);
-    if (!itemMatch) continue;
-
-    flushPending();
-
-    const rawTitle = itemMatch[1];
-    const rawDetail = itemMatch[2] || '';
-    if (/\.apk\b|universal|arm64-v8a|armeabi-v7a|x86_64|sha-256/i.test(`${rawTitle} ${rawDetail}`)) {
-      continue;
-    }
-
-    const cleanTitle = sanitizeReleaseText(rawTitle).replace(/:\s*$/, '');
-    const cleanDetail = sanitizeReleaseText(rawDetail);
-    if (!cleanTitle) continue;
-
-    if (currentBucket === 'removed') {
-      removedItems.push(cleanTitle);
-      continue;
-    }
-
-    pendingItem = {
-      title: cleanTitle,
-      detail: cleanDetail,
-      category: currentBucket === 'security' ? 'security' : 'new',
-      subDetails: []
-    };
-  }
-  flushPending();
-
-  const isFromNotes = highlights.length > 0 || removedItems.length > 0;
-  const fullBodyLower = body.toLowerCase();
-  const removedLower = removedItems.join(' ').toLowerCase();
-  const ringtoneRemoved = /removed[^.\n]*ringtone\s+maker|ringtone\s+maker/i.test(`${removedLower} ${fullBodyLower.includes('## 🗑️ removed') ? body.slice(body.toLowerCase().indexOf('removed')) : ''}`);
-  const islandRemoved = /dynamic island/i.test(removedLower) || /removed[^.\n]*dynamic island/i.test(fullBodyLower);
-
-  const mergedRows = [];
-  const usedKeys = new Set();
-
-  // Top release highlights from GitHub Release Notes (up to 5 crisp rows)
-  for (const h of highlights.slice(0, 5)) {
-    const key = h.title.toLowerCase();
-    usedKeys.add(key);
-    const comp = inferCompetitorColumns(h.title, h.detail, h.category);
-    mergedRows.push({
-      feature: h.title,
-      pengu: summarizeReleaseHighlight(h.detail, h.title),
-      seal: comp.sealText,
-      sealOk: comp.sealOk,
-      generic: comp.genericText,
-      genericOk: comp.genericOk,
-      tag: h.category === 'security'
-        ? { label: 'SECURITY', cls: 'is-security' }
-        : { label: `NEW ${versionShort}`, cls: 'is-new' }
-    });
-  }
-
-  // Core evergreen comparison rows (skip if covered by highlight above, adapt for removals)
-  const coreRows = [
-    {
-      match: /4k|2160|av01/,
-      feature: '4K 2160p & AV01 Support',
-      pengu: 'Full 4K 60fps',
-      seal: 'Yes',
-      sealOk: true,
-      generic: 'Capped at 720p/1080p',
-      genericOk: false
-    },
-    {
-      match: /trimmer|ffmpeg/,
-      feature: ringtoneRemoved ? 'In-App FFmpeg Video & Audio Muxing' : 'In-App FFmpeg Audio Trimmer',
-      pengu: ringtoneRemoved ? 'Lossless FFmpeg Merging' : 'Built-in Trimmer',
-      seal: 'Basic',
-      sealOk: false,
-      generic: 'Paywalled',
-      genericOk: false
-    },
-    {
-      match: /music|player|lyrics|audiofx/,
-      feature: 'Built-in Music Player & AudioFX',
-      pengu: 'LRCLIB Lyrics, EQ & Bass Boost',
-      seal: 'None',
-      sealOk: false,
-      generic: 'Separate Ad-laden Player',
-      genericOk: false
-    },
-    {
-      match: /browser/,
-      feature: 'Built-in In-App Browser',
-      pengu: 'Sniffs Reels & Web',
-      seal: 'No (external only)',
-      sealOk: false,
-      generic: 'Injected full-screen ads',
-      genericOk: false
-    },
-    {
-      match: /terminal|yt-dlp|command/,
-      feature: 'Custom Terminal / yt-dlp Arguments',
-      pengu: 'Full CLI Support',
-      seal: 'Yes',
-      sealOk: true,
-      generic: 'None',
-      genericOk: false
-    },
-    {
-      match: /cookie/,
-      feature: 'Cookie Authentication Manager',
-      pengu: 'Integrated Cookie UI',
-      seal: 'Yes',
-      sealOk: true,
-      generic: 'Account risks',
-      genericOk: false
-    },
-    {
-      match: /vault|privacy/,
-      feature: islandRemoved ? 'Private Vault & Library Privacy' : 'Private Vault & Library Privacy',
-      pengu: 'PIN / Biometric Vault Lock',
-      seal: 'None',
-      sealOk: false,
-      generic: 'None',
-      genericOk: false
-    },
-    {
-      match: /ads|tracker/,
-      feature: 'Zero Ads & Zero Trackers',
-      pengu: '100% Clean & Free',
-      seal: 'Free',
-      sealOk: true,
-      generic: 'Popups, banners & subscriptions',
-      genericOk: false
-    }
-  ];
-
-  const highlightTextCombined = highlights.map(h => `${h.title} ${h.detail}`.toLowerCase()).join(' ');
-  for (const row of coreRows) {
-    const alreadyShownInTop = usedKeys.has(row.feature.toLowerCase()) ||
-      (row.match && /signing|security|terminal/.test(row.match.source) && row.match.test(highlightTextCombined) && mergedRows.some(r => row.match.test(r.feature.toLowerCase())));
-    if (!alreadyShownInTop) {
-      mergedRows.push(row);
-    }
-  }
-
-  return { rows: mergedRows, removedNotes: removedItems, isFromNotes };
-}
-
-function applyReleaseNotesToComparisonTable(release) {
-  const tbody = document.getElementById('comparison-tbody');
-  const statusEl = document.getElementById('comparison-sync-status');
-  if (!tbody || !release) return;
-
-  const parsed = parseReleaseNotesForComparison(release);
-  if (parsed.isFromNotes && parsed.rows.length > 0) {
-    tbody.replaceChildren();
-    for (const item of parsed.rows) {
-      const tr = document.createElement('tr');
-
-      const tdFeature = document.createElement('td');
-      const strong = document.createElement('strong');
-      strong.textContent = item.feature;
-      tdFeature.appendChild(strong);
-      if (item.tag) {
-        const badge = document.createElement('span');
-        badge.className = `comparison-row-tag ${item.tag.cls}`;
-        badge.textContent = item.tag.label;
-        tdFeature.appendChild(badge);
-      }
-
-      const tdPengu = document.createElement('td');
-      tdPengu.className = 'col-highlight';
-      const spanPengu = document.createElement('span');
-      spanPengu.className = 'check-icon';
-      spanPengu.textContent = `✓ ${item.pengu}`;
-      tdPengu.appendChild(spanPengu);
-
-      const tdSeal = document.createElement('td');
-      const spanSeal = document.createElement('span');
-      spanSeal.className = item.sealOk ? 'check-icon' : 'cross-icon';
-      spanSeal.textContent = `${item.sealOk ? '✓' : '✗'} ${item.seal}`;
-      tdSeal.appendChild(spanSeal);
-
-      const tdGeneric = document.createElement('td');
-      const spanGeneric = document.createElement('span');
-      spanGeneric.className = item.genericOk ? 'check-icon' : 'cross-icon';
-      spanGeneric.textContent = `${item.genericOk ? '✓' : '✗'} ${item.generic}`;
-      tdGeneric.appendChild(spanGeneric);
-
-      tr.appendChild(tdFeature);
-      tr.appendChild(tdPengu);
-      tr.appendChild(tdSeal);
-      tr.appendChild(tdGeneric);
-      tbody.appendChild(tr);
-    }
-  }
-
-  if (statusEl) {
-    const pubDate = release.publishedAt ? new Date(release.publishedAt) : null;
-    const dateStr = pubDate && !Number.isNaN(pubDate.getTime())
-      ? pubDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
-      : '';
-    statusEl.replaceChildren();
-    const labelSpan = document.createElement('span');
-    labelSpan.textContent = parsed.isFromNotes
-      ? `📝 Live from GitHub Release Notes (${release.vVersion}${dateStr ? ` • ${dateStr}` : ''})`
-      : `📝 Synced with GitHub Release (${release.vVersion}${dateStr ? ` • ${dateStr}` : ''})`;
-    statusEl.appendChild(labelSpan);
-
-    if (parsed.removedNotes.length > 0) {
-      const remBadge = document.createElement('span');
-      remBadge.className = 'comparison-removed-chip';
-      remBadge.textContent = `Trimmed: ${parsed.removedNotes.slice(0, 2).join(', ')}`;
-      statusEl.appendChild(remBadge);
     }
   }
 }
@@ -2140,7 +1684,6 @@ function initGitHubReleaseSync() {
   let cachedEntry = null;
   try {
     localStorage.removeItem('pengu-github-release-cache-v1');
-    localStorage.removeItem('pengu-github-release-cache-v2');
     const rawCache = localStorage.getItem(PENGU_RELEASE_CONFIG.cacheKey);
     if (rawCache) {
       cachedEntry = JSON.parse(rawCache);
@@ -2341,547 +1884,4 @@ function initCartoonExperience() {
 
   document.querySelectorAll('.device-frame').forEach(frame => attachTilt(frame, 6.5));
   document.querySelectorAll('.feature-card').forEach(card => attachTilt(card, 4.5));
-}
-
-/* ---------------------------------------------------------
-   12. Fast Hybrid 3D Scroll Story + Cursor-Reactive Footer
-   --------------------------------------------------------- */
-function initHybridScrollStory() {
-  const storyBand = document.getElementById('hybrid-story-band');
-  const carrier = document.getElementById('phone-flight-carrier');
-  const studioHalo = document.getElementById('studio-halo-ring');
-  const backdrops = document.getElementById('hybrid-room-backdrops');
-  const backPanel = document.getElementById('hybrid-back-panel');
-  const stageRig = document.getElementById('hybrid-stage-rig');
-
-  if (!storyBand || !carrier) return;
-
-  const rooms = {
-    hero: document.getElementById('room-hero'),
-    dive: document.getElementById('room-dive'),
-    spot: document.getElementById('room-spotlight'),
-    frost: document.getElementById('room-frost'),
-    studio: document.getElementById('room-studio')
-  };
-  const backWords = {
-    hero: document.getElementById('bw-hero'),
-    dive: document.getElementById('bw-dive'),
-    spot: document.getElementById('bw-spot'),
-    frost: document.getElementById('bw-frost'),
-    studio: document.getElementById('bw-studio')
-  };
-  const stickers = {
-    s4k: document.getElementById('st-4k'),
-    mp3: document.getElementById('st-mp3'),
-    ads: document.getElementById('st-ads'),
-    ff: document.getElementById('st-ffmpeg')
-  };
-  const stageEls = {
-    hero: document.getElementById('device-showcase'),
-    dive: document.getElementById('stage-dive'),
-    spot: document.getElementById('stage-spot'),
-    frost: document.getElementById('stage-frost'),
-    studio: document.getElementById('stage-studio'),
-    lower: document.getElementById('lower-sections-band')
-  };
-
-  const reduced = prefersReducedMotion();
-  const isMobile = () => window.innerWidth <= 868;
-
-  let bounds = { bandSpan: 5500, vh: 900, heroEnd: 0.2, diveEnd: 0.4, spotEnd: 0.6, frostEnd: 0.8, studioExitStart: 0.86, studioExitEnd: 0.96, unpins: {} };
-  const recomputeBounds = () => {
-    const vh = window.innerHeight || 900;
-    const lowerTop = stageEls.lower ? stageEls.lower.offsetTop : storyBand.offsetHeight;
-    // Complete entire 3D exit cleanly BEFORE #screenshots enters viewport bottom
-    const bandSpan = Math.max(1, lowerTop - vh * 0.65);
-    const frac = (el, fb) => el ? Math.max(0.05, Math.min(0.95, el.offsetTop / bandSpan)) : fb;
-    const unpinFrac = (el) => {
-      if (!el) return 1;
-      const u = (el.offsetTop + Math.max(80, el.offsetHeight - vh)) / bandSpan;
-      return Math.max(0.04, Math.min(0.98, u));
-    };
-    const heroEnd = frac(stageEls.dive, 0.20);
-    const diveEnd = frac(stageEls.spot, 0.40);
-    const spotEnd = frac(stageEls.frost, 0.60);
-    const frostEnd = frac(stageEls.studio, 0.80);
-    const studioExitStart = Math.max(frostEnd + 0.04, 0.86);
-    const studioExitEnd = 0.96;
-    const unpins = {
-      hero: unpinFrac(stageEls.hero),
-      dive: unpinFrac(stageEls.dive),
-      spot: unpinFrac(stageEls.spot),
-      frost: unpinFrac(stageEls.frost),
-      studio: unpinFrac(stageEls.studio)
-    };
-    bounds = { bandSpan, vh, heroEnd, diveEnd, spotEnd, frostEnd, studioExitStart, studioExitEnd, unpins };
-  };
-
-  const targetPose = { xPct: isMobile() ? 0 : 22, yPct: isMobile() ? -25 : 0, rotX: 4, rotY: -14, rotZ: 2, scale: isMobile() ? 0.94 : 1, spread: 1, opacity: 1 };
-  const currentPose = { ...targetPose };
-  let pointerX = 0;
-  let pointerY = 0;
-  let scrollP = 0;
-  let bandVisible = true;
-  let rafRunning = false;
-
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    window.addEventListener('pointermove', (e) => {
-      if (!bandVisible) return;
-      pointerX = (e.clientX / (window.innerWidth || 1)) * 2 - 1;
-      pointerY = (e.clientY / (window.innerHeight || 1)) * 2 - 1;
-    }, { passive: true });
-  }
-
-  const updateStoryTargets = () => {
-    const B = bounds;
-    scrollP = Math.max(0, Math.min(1.2, window.scrollY / B.bandSpan));
-    const mobile = isMobile();
-    const norm = (a, b) => Math.max(0, Math.min(1, (scrollP - a) / Math.max(0.001, b - a)));
-
-    // Hide fixed 3D backdrops & phone rig 100% before Lower Sections scroll into view
-    const rigFade = scrollP >= B.studioExitStart ? Math.max(0, 1 - norm(B.studioExitStart, B.studioExitEnd)) : 1;
-    bandVisible = rigFade > 0.01;
-    const vis = bandVisible ? 'visible' : 'hidden';
-    if (backdrops) {
-      backdrops.style.opacity = String(rigFade);
-      backdrops.style.visibility = vis;
-    }
-    if (backPanel) {
-      backPanel.style.opacity = String(rigFade);
-      backPanel.style.visibility = vis;
-    }
-    if (stageRig) {
-      stageRig.style.visibility = vis;
-    }
-
-    // Sync flying phone screen across scroll stages
-    if (scrollP > B.heroEnd) window.__penguHeroManualLock = false;
-    if (!window.__penguHeroManualLock && typeof window.__penguSetStoryPhoneScreen === 'function') {
-      if (scrollP <= B.heroEnd) window.__penguSetStoryPhoneScreen('home');
-      else if (scrollP < B.diveEnd) window.__penguSetStoryPhoneScreen(norm(B.heroEnd, B.diveEnd) < 0.5 ? 'progress' : 'downloading');
-      else if (scrollP < B.spotEnd) window.__penguSetStoryPhoneScreen(norm(B.diveEnd, B.spotEnd) < 0.5 ? 'format' : 'menu');
-      else if (scrollP < B.frostEnd) window.__penguSetStoryPhoneScreen(norm(B.spotEnd, B.frostEnd) < 0.5 ? 'musicPlayer' : 'musicLyrics');
-      else if (scrollP < B.studioExitStart) window.__penguSetStoryPhoneScreen(norm(B.frostEnd, B.studioExitStart) < 0.5 ? 'musicSoundFx' : 'settingsHub');
-      else window.__penguSetStoryPhoneScreen('downloads');
-    }
-
-    // Cross-fade Backdrop Rooms + Dual Circular Clip-Path Wipes
-    const setOp = (el, val) => { if (el) el.style.opacity = String(Math.max(0, Math.min(1, val))); };
-    setOp(rooms.hero, scrollP < B.heroEnd ? 1 : 1 - norm(B.heroEnd, B.heroEnd + 0.08));
-    setOp(rooms.dive, scrollP >= B.heroEnd - 0.03 && scrollP <= B.diveEnd + 0.05 ? norm(B.heroEnd - 0.03, B.heroEnd + 0.05) * (1 - norm(B.diveEnd - 0.04, B.diveEnd + 0.05)) : 0);
-    setOp(rooms.studio, scrollP >= B.frostEnd - 0.03 && scrollP <= B.studioExitEnd ? norm(B.frostEnd - 0.03, B.frostEnd + 0.05) * (1 - norm(B.studioExitStart, B.studioExitEnd)) : 0);
-
-    if (rooms.spot) {
-      let r = 0;
-      const inA = B.diveEnd - 0.03;
-      const peakA = B.diveEnd + 0.05;
-      const holdB = B.spotEnd - 0.03;
-      const outB = B.spotEnd + 0.05;
-      if (scrollP >= inA && scrollP < peakA) r = norm(inA, peakA) * 82;
-      else if (scrollP >= peakA && scrollP <= holdB) r = 82;
-      else if (scrollP > holdB && scrollP <= outB) r = (1 - norm(holdB, outB)) * 82;
-      rooms.spot.style.clipPath = `circle(${r.toFixed(1)}% at 50% 50%)`;
-    }
-    if (rooms.frost) {
-      let r = 0;
-      const inA = B.spotEnd - 0.03;
-      const peakA = B.spotEnd + 0.05;
-      const holdB = B.frostEnd - 0.03;
-      const outB = B.frostEnd + 0.05;
-      if (scrollP >= inA && scrollP < peakA) r = norm(inA, peakA) * 82;
-      else if (scrollP >= peakA && scrollP <= holdB) r = 82;
-      else if (scrollP > holdB && scrollP <= outB) r = (1 - norm(holdB, outB)) * 82;
-      rooms.frost.style.clipPath = `circle(${r.toFixed(1)}% at 50% 50%)`;
-    }
-
-    const setBack = (el, a, b) => {
-      if (!el) return;
-      const mid = (a + b) / 2;
-      const half = Math.max(0.03, (b - a) / 2);
-      const op = Math.max(0, 1 - Math.abs(scrollP - mid) / half);
-      el.style.opacity = (op * 0.9).toFixed(3);
-      el.style.transform = `translate3d(${((mid - scrollP) * 220).toFixed(1)}px, 0, 0) scale(${(0.95 + op * 0.08).toFixed(3)})`;
-    };
-    setBack(backWords.hero, -0.05, B.heroEnd);
-    setBack(backWords.dive, B.heroEnd, B.diveEnd);
-    setBack(backWords.spot, B.diveEnd, B.spotEnd);
-    setBack(backWords.frost, B.spotEnd, B.frostEnd);
-    setBack(backWords.studio, B.frostEnd, B.studioExitEnd);
-
-    // Fade each stage card BEFORE its sticky box unpins upward over the phone
-    const fadeStageCard = (el, unpinP) => {
-      const card = el ? el.querySelector('.front-copy') : null;
-      if (!card) return;
-      const fadeSpan = Math.max(0.03, (B.vh / B.bandSpan) * 0.16);
-      const fadeStart = Math.max(0.01, unpinP - fadeSpan);
-      const op = scrollP >= fadeStart ? Math.max(0, 1 - norm(fadeStart, unpinP)) : 1;
-      card.style.opacity = String(op);
-    };
-    fadeStageCard(stageEls.hero, B.unpins.hero || B.heroEnd * 0.45);
-    fadeStageCard(stageEls.dive, B.unpins.dive || B.diveEnd * 0.75);
-    fadeStageCard(stageEls.spot, B.unpins.spot || B.spotEnd * 0.82);
-    fadeStageCard(stageEls.frost, B.unpins.frost || B.frostEnd * 0.88);
-    const studioCopy = stageEls.studio ? stageEls.studio.querySelector('.front-copy') : null;
-    if (studioCopy) {
-      studioCopy.style.opacity = scrollP > B.studioExitStart ? String(Math.max(0, 1 - norm(B.studioExitStart, B.studioExitEnd))) : '1';
-    }
-
-    // 3D Flight Coordinates — glide in first 25% of stage and HOLD cleanly on opposite side!
-    const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-    if (scrollP < B.heroEnd) {
-      // Hero card on LEFT -> hold Phone cleanly on RIGHT (+23vw)
-      targetPose.xPct = mobile ? 0 : 23;
-      targetPose.yPct = mobile ? -25 : 0;
-      targetPose.rotX = 4;
-      targetPose.rotY = -14;
-      targetPose.rotZ = 2;
-      targetPose.scale = mobile ? 0.94 : 1.0;
-      targetPose.spread = 1.05;
-      targetPose.opacity = 1;
-    } else if (scrollP < B.diveEnd) {
-      // Dive card on RIGHT -> bank quickly LEFT (-24vw) in first 25%, then HOLD cleanly on LEFT
-      const t = Math.min(1, norm(B.heroEnd, B.diveEnd) / 0.25);
-      targetPose.xPct = lerp(mobile ? 0 : 23, mobile ? 0 : -24, t);
-      targetPose.yPct = mobile ? -25 : 0;
-      targetPose.rotX = lerp(4, -6, t);
-      targetPose.rotY = lerp(-14, 16, t);
-      targetPose.rotZ = lerp(2, -3, t);
-      targetPose.scale = mobile ? 0.96 : 1.02;
-      targetPose.spread = lerp(1.05, 1.24, t);
-      targetPose.opacity = 1;
-    } else if (scrollP < B.spotEnd) {
-      // Spot card on LEFT -> bank quickly RIGHT (+24vw) in first 25%, then HOLD cleanly on RIGHT
-      const t = Math.min(1, norm(B.diveEnd, B.spotEnd) / 0.25);
-      targetPose.xPct = lerp(mobile ? 0 : -24, mobile ? 0 : 24, t);
-      targetPose.yPct = mobile ? -25 : 0;
-      targetPose.rotX = lerp(-6, 5, t);
-      targetPose.rotY = lerp(16, -14, t);
-      targetPose.rotZ = lerp(-3, 3, t);
-      targetPose.scale = mobile ? 0.96 : 1.02;
-      targetPose.spread = lerp(1.24, 1.15, t);
-      targetPose.opacity = 1;
-    } else if (scrollP < B.frostEnd) {
-      // Frost card on RIGHT -> bank quickly LEFT (-24vw) in first 25%, then HOLD cleanly on LEFT
-      const t = Math.min(1, norm(B.spotEnd, B.frostEnd) / 0.25);
-      targetPose.xPct = lerp(mobile ? 0 : 24, mobile ? 0 : -24, t);
-      targetPose.yPct = mobile ? -25 : 0;
-      targetPose.rotX = lerp(5, -4, t);
-      targetPose.rotY = lerp(-14, 15, t);
-      targetPose.rotZ = lerp(3, -3, t);
-      targetPose.scale = mobile ? 0.96 : 1.02;
-      targetPose.spread = lerp(1.15, 1.32, t);
-      targetPose.opacity = 1;
-    } else if (scrollP < B.studioExitStart) {
-      // Studio card on LEFT -> bank quickly RIGHT (+24vw) in first 25%, then HOLD with Halo
-      const t = Math.min(1, norm(B.frostEnd, B.studioExitStart) / 0.3);
-      targetPose.xPct = lerp(mobile ? 0 : -24, mobile ? 0 : 24, t);
-      targetPose.yPct = mobile ? -25 : 0;
-      targetPose.rotX = lerp(-4, 5, t);
-      targetPose.rotY = lerp(15, -14, t);
-      targetPose.rotZ = lerp(-3, 2, t);
-      targetPose.scale = mobile ? 0.96 : 1.01;
-      targetPose.spread = 1.2;
-      targetPose.opacity = 1;
-    } else {
-      const t = norm(B.studioExitStart, B.studioExitEnd);
-      targetPose.xPct = lerp(mobile ? 0 : 24, 0, t);
-      targetPose.yPct = lerp(mobile ? -25 : 0, -110, t);
-      targetPose.rotX = 0;
-      targetPose.rotY = 0;
-      targetPose.rotZ = 0;
-      targetPose.scale = lerp(1, 0.72, t);
-      targetPose.opacity = Math.max(0, 1 - t * 1.25);
-    }
-
-    if (studioHalo) {
-      const haloOp = scrollP >= B.frostEnd && scrollP <= B.studioExitEnd
-        ? Math.min(1, norm(B.frostEnd, B.frostEnd + 0.06)) * (1 - norm(B.studioExitStart, B.studioExitEnd))
-        : 0;
-      studioHalo.style.opacity = String(haloOp);
-      studioHalo.style.transform = `scale(${(0.75 + haloOp * 0.35).toFixed(2)}) rotate(${(scrollP * 320).toFixed(1)}deg)`;
-    }
-
-    if (bandVisible && !rafRunning) {
-      rafRunning = true;
-      lastFrame = performance.now();
-      requestAnimationFrame(tickHybrid);
-    }
-  };
-
-  let lastFrame = performance.now();
-  function tickHybrid(now) {
-    if (!bandVisible) {
-      rafRunning = false;
-      return;
-    }
-    requestAnimationFrame(tickHybrid);
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
-    lastFrame = now;
-    const t = now * 0.001;
-
-    const damp = reduced ? 1 : (1 - Math.exp(-11 * dt));
-    currentPose.xPct += (targetPose.xPct - currentPose.xPct) * damp;
-    currentPose.yPct += (targetPose.yPct - currentPose.yPct) * damp;
-    currentPose.rotX += ((targetPose.rotX - pointerY * 5) - currentPose.rotX) * damp;
-    currentPose.rotY += ((targetPose.rotY + pointerX * 9) - currentPose.rotY) * damp;
-    currentPose.rotZ += (targetPose.rotZ - currentPose.rotZ) * damp;
-    currentPose.scale += (targetPose.scale - currentPose.scale) * damp;
-    currentPose.spread += (targetPose.spread - currentPose.spread) * damp;
-    currentPose.opacity += (targetPose.opacity - currentPose.opacity) * damp;
-
-    const bobY = reduced ? 0 : Math.sin(t * 1.55) * 6;
-    carrier.style.opacity = currentPose.opacity.toFixed(3);
-    carrier.style.transform = `translate3d(${currentPose.xPct.toFixed(2)}vw, calc(${currentPose.yPct.toFixed(2)}vh + ${bobY.toFixed(1)}px), 0) scale(${currentPose.scale.toFixed(3)}) rotateX(${currentPose.rotX.toFixed(2)}deg) rotateY(${currentPose.rotY.toFixed(2)}deg) rotateZ(${currentPose.rotZ.toFixed(2)}deg)`;
-
-    if (!reduced) {
-      const s = currentPose.spread;
-      if (stickers.s4k) stickers.s4k.style.transform = `translate3d(${(-10 * s + pointerX * 14).toFixed(1)}px, ${(Math.sin(t * 1.8) * 7 - pointerY * 10).toFixed(1)}px, 40px) rotate(${(-7 + Math.sin(t) * 3).toFixed(1)}deg)`;
-      if (stickers.mp3) stickers.mp3.style.transform = `translate3d(${(12 * s + pointerX * 18).toFixed(1)}px, ${(Math.cos(t * 1.6) * 8 - pointerY * 12).toFixed(1)}px, 55px) rotate(${(6 + Math.cos(t) * 3).toFixed(1)}deg)`;
-      if (stickers.ads) stickers.ads.style.transform = `translate3d(${(-12 * s + pointerX * 16).toFixed(1)}px, ${(Math.cos(t * 1.9) * 7 - pointerY * 12).toFixed(1)}px, 45px) rotate(${(-5 - Math.sin(t) * 3).toFixed(1)}deg)`;
-      if (stickers.ff) stickers.ff.style.transform = `translate3d(${(10 * s + pointerX * 14).toFixed(1)}px, ${(Math.sin(t * 2.1) * 6 - pointerY * 10).toFixed(1)}px, 35px) rotate(${(5 - Math.cos(t) * 3).toFixed(1)}deg)`;
-    }
-  }
-
-  recomputeBounds();
-  updateStoryTargets();
-  window.addEventListener('scroll', updateStoryTargets, { passive: true });
-  window.addEventListener('resize', () => {
-    recomputeBounds();
-    updateStoryTargets();
-  }, { passive: true });
-  window.addEventListener('load', () => {
-    recomputeBounds();
-    updateStoryTargets();
-  });
-
-  // Cursor-Reactive Giant PENGU Wordmark Footer
-  const footerEl = document.getElementById('hybrid-reactive-footer');
-  const letters = Array.from(document.querySelectorAll('#hybrid-reactive-footer .reactive-letter'));
-  if (footerEl && letters.length && !reduced) {
-    footerEl.addEventListener('pointermove', (e) => {
-      letters.forEach(lt => {
-        const r = lt.getBoundingClientRect();
-        const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-        const prox = Math.max(0, 1 - dist / 240);
-        lt.style.transform = `translateY(${(-prox * 18).toFixed(1)}px) scale(${(1 + prox * 0.14).toFixed(3)})`;
-        lt.style.color = prox > 0.1 ? `rgba(255, 184, 0, ${(0.25 + prox * 0.75).toFixed(2)})` : '';
-        lt.style.textShadow = prox > 0.25 ? `0 0 ${Math.round(prox * 32)}px rgba(255, 184, 0, 0.45)` : '';
-      });
-    }, { passive: true });
-    footerEl.addEventListener('pointerleave', () => {
-      letters.forEach(lt => {
-        lt.style.transform = '';
-        lt.style.color = '';
-        lt.style.textShadow = '';
-      });
-    });
-  }
-}
-
-/* ---------------------------------------------------------
-   13. Mobile-Folder Style Screenshot Gallery (#screenshots)
-   --------------------------------------------------------- */
-function initMobileFolderGallery() {
-  const foldersGrid = document.getElementById('gallery-folders-grid');
-  const itemsGrid = document.getElementById('gallery-folder-items');
-  const titleEl = document.getElementById('gallery-folder-title');
-  const backBtn = document.getElementById('gallery-all-btn');
-  if (!foldersGrid || !itemsGrid) return;
-
-  const FOLDERS = [
-    {
-      id: 'all',
-      name: 'All Screens',
-      subtitle: 'Complete Pengu Android tour',
-      keys: ['home', 'format', 'progress', 'downloading', 'musicPlayer', 'musicLyrics', 'musicSoundFx', 'downloads', 'settingsHub', 'menu', 'about']
-    },
-    {
-      id: 'downloader',
-      name: 'Downloader & 4K',
-      subtitle: 'Home, 4K Formats & Queue',
-      keys: ['home', 'format', 'progress', 'downloading']
-    },
-    {
-      id: 'music',
-      name: 'Music & AudioFX',
-      subtitle: 'Player UI, Lyrics & EQ',
-      keys: ['musicPlayer', 'musicLyrics', 'musicSoundFx']
-    },
-    {
-      id: 'vault',
-      name: 'Vault & Settings',
-      subtitle: 'Storage, Lock, Drawer & Dev',
-      keys: ['downloads', 'settingsHub', 'menu', 'about']
-    }
-  ];
-
-  let activeFolderId = 'all';
-
-  const renderFolderItems = (folderId, animateEntry = false) => {
-    const folder = FOLDERS.find(f => f.id === folderId) || FOLDERS[0];
-    activeFolderId = folder.id;
-
-    foldersGrid.querySelectorAll('.mobile-folder-card').forEach(btn => {
-      const isAct = btn.getAttribute('data-folder-id') === folder.id;
-      btn.classList.toggle('active', isAct);
-      btn.setAttribute('aria-selected', String(isAct));
-      const icon = btn.querySelector('.folder-icon-glyph');
-      if (icon) icon.textContent = isAct ? '📂' : '📁';
-    });
-
-    if (titleEl) {
-      titleEl.textContent = `${folder.name} (${folder.keys.length} Screenshots)`;
-    }
-    if (backBtn) {
-      backBtn.hidden = folder.id === 'all';
-    }
-
-    itemsGrid.innerHTML = '';
-    folder.keys.forEach((key, idx) => {
-      const data = SCREEN_DATA[key];
-      if (!data) return;
-
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'ss-shock-card';
-      card.setAttribute('data-gallery-key', key);
-
-      const ring = document.createElement('span');
-      ring.className = 'shock-ring';
-
-      const top = document.createElement('div');
-      top.className = 'ss-card-top';
-      const num = document.createElement('span');
-      num.className = 'ss-num-badge';
-      num.textContent = `${String(idx + 1).padStart(2, '0')} / ${folder.keys.length}`;
-      const logo = document.createElement('img');
-      logo.src = 'assets/icons/pengu-logo.png';
-      logo.alt = '';
-      logo.className = 'ss-mini-logo';
-      logo.width = 24;
-      logo.height = 24;
-      top.appendChild(num);
-      top.appendChild(logo);
-
-      const frame = document.createElement('div');
-      frame.className = 'ss-thumb-frame';
-      const img = document.createElement('img');
-      img.src = data.src;
-      img.alt = data.title;
-      img.className = 'ss-thumb-img';
-      frame.appendChild(img);
-
-      const title = document.createElement('div');
-      title.className = 'ss-card-title';
-      title.textContent = data.title.split(' — ')[0] || data.title;
-
-      const sub = document.createElement('p');
-      sub.className = 'ss-card-sub';
-      sub.textContent = data.desc;
-
-      card.appendChild(ring);
-      card.appendChild(top);
-      card.appendChild(frame);
-      card.appendChild(title);
-      card.appendChild(sub);
-
-      card.addEventListener('click', (e) => {
-        if (!prefersReducedMotion()) {
-          ring.animate([
-            { transform: 'scale(0.95)', opacity: 0.92 },
-            { transform: 'scale(1.13)', opacity: 0 }
-          ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-        }
-        if (typeof window.__penguOpenLightboxWithKeys === 'function') {
-          window.__penguOpenLightboxWithKeys(folder.keys, key, e);
-        }
-      });
-
-      if (animateEntry && !prefersReducedMotion()) {
-        card.animate([
-          { opacity: 0, transform: 'translateY(14px) scale(0.95)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ], { duration: 240, delay: Math.min(idx * 35, 180), easing: MOTION_EASE_OUT, fill: 'both' });
-      }
-
-      itemsGrid.appendChild(card);
-    });
-  };
-
-  FOLDERS.forEach((folder) => {
-    const fBtn = document.createElement('button');
-    fBtn.type = 'button';
-    fBtn.className = `mobile-folder-card${folder.id === activeFolderId ? ' active' : ''}`;
-    fBtn.setAttribute('data-folder-id', folder.id);
-    fBtn.setAttribute('role', 'tab');
-    fBtn.setAttribute('aria-selected', String(folder.id === activeFolderId));
-
-    const ring = document.createElement('span');
-    ring.className = 'shock-ring';
-
-    const topRow = document.createElement('div');
-    topRow.className = 'folder-top-row';
-    const iconChip = document.createElement('span');
-    iconChip.className = 'folder-icon-chip';
-    const glyph = document.createElement('span');
-    glyph.className = 'folder-icon-glyph';
-    glyph.textContent = folder.id === activeFolderId ? '📂' : '📁';
-    const label = document.createElement('span');
-    label.textContent = 'Album';
-    iconChip.appendChild(glyph);
-    iconChip.appendChild(label);
-
-    const countBadge = document.createElement('span');
-    countBadge.className = 'folder-count-badge tabular-nums';
-    countBadge.textContent = `${folder.keys.length}`;
-    topRow.appendChild(iconChip);
-    topRow.appendChild(countBadge);
-
-    const collage = document.createElement('div');
-    collage.className = 'folder-collage';
-    const previewKeys = folder.keys.slice(0, 4);
-    while (previewKeys.length < 4) previewKeys.push(folder.keys[previewKeys.length % folder.keys.length]);
-    previewKeys.forEach((k) => {
-      const thumbBox = document.createElement('div');
-      thumbBox.className = 'folder-mini-thumb';
-      const tImg = document.createElement('img');
-      tImg.src = SCREEN_DATA[k].src;
-      tImg.alt = '';
-      tImg.draggable = false;
-      thumbBox.appendChild(tImg);
-      collage.appendChild(thumbBox);
-    });
-
-    const fTitle = document.createElement('div');
-    fTitle.className = 'folder-title';
-    fTitle.textContent = folder.name;
-
-    const fSub = document.createElement('div');
-    fSub.className = 'folder-sub';
-    fSub.textContent = folder.subtitle;
-
-    fBtn.appendChild(ring);
-    fBtn.appendChild(topRow);
-    fBtn.appendChild(collage);
-    fBtn.appendChild(fTitle);
-    fBtn.appendChild(fSub);
-
-    fBtn.addEventListener('click', () => {
-      if (!prefersReducedMotion()) {
-        ring.animate([
-          { transform: 'scale(0.95)', opacity: 0.9 },
-          { transform: 'scale(1.12)', opacity: 0 }
-        ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-      }
-      renderFolderItems(folder.id, true);
-    });
-
-    foldersGrid.appendChild(fBtn);
-  });
-
-  if (backBtn) {
-    backBtn.addEventListener('click', () => renderFolderItems('all', true));
-  }
-
-  renderFolderItems('all', false);
 }
